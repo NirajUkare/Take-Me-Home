@@ -1,0 +1,2614 @@
+{
+    "locations": [
+        {
+            "type": "public_transport_stop",
+            "name": "Deccan Corner",
+            "lat": 18.5133826,
+            "long": 73.8411516
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Begdewadi",
+            "lat": 18.7006878,
+            "long": 73.708784
+        },
+        {
+            "type": "railway_station",
+            "name": "Lonavala",
+            "lat": 18.7503694,
+            "long": 73.4069436
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vadgaon",
+            "lat": 18.7426006,
+            "long": 73.6366684
+        },
+        {
+            "type": "railway_station",
+            "name": "Pune Junction",
+            "lat": 18.5288773,
+            "long": 73.8744146
+        },
+        {
+            "type": "railway_station",
+            "name": "Malavli",
+            "lat": 18.7442145,
+            "long": 73.4801637
+        },
+        {
+            "type": "railway_station",
+            "name": "Khandala",
+            "lat": 18.7548469,
+            "long": 73.3767092
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Raste Wada",
+            "lat": 18.5211848,
+            "long": 73.8647837
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Collector Kacheri",
+            "lat": 18.5244565,
+            "long": 73.8721359
+        },
+        {
+            "type": "railway_station",
+            "name": "Khadki",
+            "lat": 18.5641718,
+            "long": 73.8404533
+        },
+        {
+            "type": "bus_station",
+            "name": "Pune Railway Station Bus Terminus (Bus Station)",
+            "lat": 18.5278721,
+            "long": 73.872255
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Akurdi Village BS",
+            "lat": 18.649813,
+            "long": 73.7791926
+        },
+        {
+            "type": "railway_station",
+            "name": "Kasarwadi",
+            "lat": 18.6080927,
+            "long": 73.8208678
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dahanukar Colony (Ram Mandir)",
+            "lat": 18.4956415,
+            "long": 73.8102718
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kumbare Park",
+            "lat": 18.5031794,
+            "long": 73.7981352
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "509",
+            "lat": 18.5751841,
+            "long": 73.8995588
+        },
+        {
+            "type": "railway_station",
+            "name": "Shivajinagar",
+            "lat": 18.5325915,
+            "long": 73.8513115
+        },
+        {
+            "type": "bus_station",
+            "name": "Pune Railway Station Bus Depot (Bus Station)",
+            "lat": 18.5265124,
+            "long": 73.877173
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Balewadi Phata",
+            "lat": 18.5635705,
+            "long": 73.7829572
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Paud Phata",
+            "lat": 18.5054496,
+            "long": 73.8243601
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Balewadi Gaon",
+            "lat": 18.5762113,
+            "long": 73.7797577
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Baner Phata Bus Stop",
+            "lat": 18.5499281,
+            "long": 73.8094135
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sai Chowk",
+            "lat": 18.5435299,
+            "long": 73.7858079
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pradhikaran Corner",
+            "lat": 18.6589999,
+            "long": 73.7776887
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "IMD Colony",
+            "lat": 18.5378421,
+            "long": 73.8048526
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mafatlal Bungalow / Reserve Bank",
+            "lat": 18.535569,
+            "long": 73.8376961
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "E-Square",
+            "lat": 18.5378018,
+            "long": 73.8350343
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "PMC Mangala",
+            "lat": 18.5239213,
+            "long": 73.854079
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pratik Nagar",
+            "lat": 18.5081499,
+            "long": 73.8093982
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kothrud Depot",
+            "lat": 18.5078508,
+            "long": 73.7950431
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "State Transport Bus stop",
+            "lat": 18.5068404,
+            "long": 73.8025744
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dehu Road",
+            "lat": 18.6803339,
+            "long": 73.7344033
+        },
+        {
+            "type": "bus_station",
+            "name": "Rajgurunagar Bus Stop (Bus Station)",
+            "lat": 18.8541084,
+            "long": 73.8883572
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kamshet",
+            "lat": 18.7669543,
+            "long": 73.5524238
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nal Stop",
+            "lat": 18.5089079,
+            "long": 73.8319633
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lohgaon",
+            "lat": 18.5957701,
+            "long": 73.9245544
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dehu Phata",
+            "lat": 18.671332,
+            "long": 73.891951
+        },
+        {
+            "type": "bus_station",
+            "name": "Sun City (Bus Station)",
+            "lat": 18.4748763,
+            "long": 73.8136551
+        },
+        {
+            "type": "railway_station",
+            "name": "Baramati",
+            "lat": 18.1537178,
+            "long": 74.5782004
+        },
+        {
+            "type": "railway_station",
+            "name": "Maladgaon",
+            "lat": 18.373481,
+            "long": 74.5925184
+        },
+        {
+            "type": "bus_station",
+            "name": "Chaphekar Chowk (Bus Station)",
+            "lat": 18.6300865,
+            "long": 73.7798966
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Garware Mahavidyalay",
+            "lat": 18.5123529,
+            "long": 73.838844
+        },
+        {
+            "type": "railway_station",
+            "name": "Nira",
+            "lat": 18.1054456,
+            "long": 74.208078
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Manapa Bhavan",
+            "lat": 18.5230248,
+            "long": 73.8534229
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ambegaon",
+            "lat": 18.451118,
+            "long": 73.8375551
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shewale",
+            "lat": 18.5625343,
+            "long": 73.832473
+        },
+        {
+            "type": "bus_station",
+            "name": "JK Hill Park Bus Stop (Bus Station)",
+            "lat": 18.4513059,
+            "long": 73.8110435
+        },
+        {
+            "type": "bus_station",
+            "name": "mahalaxmi bus stop (Bus Station)",
+            "lat": 18.5707917,
+            "long": 73.8792033
+        },
+        {
+            "type": "bus_station",
+            "name": "Indira Vasahat (Bus Station)",
+            "lat": 18.481568,
+            "long": 73.900633
+        },
+        {
+            "type": "bus_station",
+            "name": "Junnar ST Stand (Bus Station)",
+            "lat": 19.2051772,
+            "long": 73.8699713
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "SNDT",
+            "lat": 18.5081769,
+            "long": 73.8285677
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pune University",
+            "lat": 18.5418764,
+            "long": 73.82771
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Jog Hospital",
+            "lat": 18.5091844,
+            "long": 73.8217809
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vanaz Corner",
+            "lat": 18.5071912,
+            "long": 73.8077089
+        },
+        {
+            "type": "railway_station",
+            "name": "Kothrud",
+            "lat": 18.5038889,
+            "long": 73.807673
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nashik phata",
+            "lat": 18.6073179,
+            "long": 73.8225501
+        },
+        {
+            "type": "railway_station",
+            "name": "Ghorpuri",
+            "lat": 18.528148,
+            "long": 73.8939317
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sonya Maruti Chowk",
+            "lat": 18.5159878,
+            "long": 73.8591744
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "KEM Hospital",
+            "lat": 18.5204468,
+            "long": 73.8674762
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Padmavati Bus Stop",
+            "lat": 18.4754429,
+            "long": 73.8562369
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "15 August Chowk",
+            "lat": 18.5223321,
+            "long": 73.8663642
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kothrud Stand",
+            "lat": 18.4999434,
+            "long": 73.8134087
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hadapsar",
+            "lat": 18.5007741,
+            "long": 73.9379146
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vishrambag Wada",
+            "lat": 18.5136511,
+            "long": 73.8528438
+        },
+        {
+            "type": "bus_station",
+            "name": "Manchar ST Stand (Bus Station)",
+            "lat": 19.0011086,
+            "long": 73.9439936
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Yamuna Nagar",
+            "lat": 18.6641129,
+            "long": 73.7868217
+        },
+        {
+            "type": "railway_station",
+            "name": "Phursungi",
+            "lat": 18.4572003,
+            "long": 74.0021566
+        },
+        {
+            "type": "railway_station",
+            "name": "Sasvad Road",
+            "lat": 18.472818,
+            "long": 73.9545184
+        },
+        {
+            "type": "railway_station",
+            "name": "Shindawane",
+            "lat": 18.4258426,
+            "long": 74.1181556
+        },
+        {
+            "type": "railway_station",
+            "name": "Alandi",
+            "lat": 18.4629033,
+            "long": 74.0641899
+        },
+        {
+            "type": "railway_station",
+            "name": "Jejuri",
+            "lat": 18.2871679,
+            "long": 74.1716695
+        },
+        {
+            "type": "railway_station",
+            "name": "Rajevadi",
+            "lat": 18.3843334,
+            "long": 74.155524
+        },
+        {
+            "type": "railway_station",
+            "name": "Ambale",
+            "lat": 18.4137735,
+            "long": 74.1870373
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dapodi",
+            "lat": 18.5814553,
+            "long": 73.8327093
+        },
+        {
+            "type": "railway_station",
+            "name": "Pimpri",
+            "lat": 18.6229526,
+            "long": 73.8025117
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chinchwad",
+            "lat": 18.6394314,
+            "long": 73.7916841
+        },
+        {
+            "type": "railway_station",
+            "name": "Akurdi",
+            "lat": 18.6486364,
+            "long": 73.764716
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lokmanya Hospital Pradhikaran",
+            "lat": 18.6558556,
+            "long": 73.7734848
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Guruganesh Nagar",
+            "lat": 18.5028438,
+            "long": 73.7995615
+        },
+        {
+            "type": "railway_station",
+            "name": "Hadapsar Railway Station",
+            "lat": 18.526967,
+            "long": 73.9278252
+        },
+        {
+            "type": "railway_station",
+            "name": "Loni",
+            "lat": 18.4908467,
+            "long": 74.0208082
+        },
+        {
+            "type": "railway_station",
+            "name": "Manjari Budruk",
+            "lat": 18.5122093,
+            "long": 73.9719339
+        },
+        {
+            "type": "railway_station",
+            "name": "Kedgaon",
+            "lat": 18.4820871,
+            "long": 74.3767149
+        },
+        {
+            "type": "railway_station",
+            "name": "Khutbav",
+            "lat": 18.4860042,
+            "long": 74.3156554
+        },
+        {
+            "type": "railway_station",
+            "name": "Yavat",
+            "lat": 18.4890124,
+            "long": 74.2566509
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kokane Chowk",
+            "lat": 18.5968638,
+            "long": 73.7911733
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0915\u093e\u091f\u0947 \u092a\u093e\u091f\u0940\u0932 \u091a\u094c\u0915",
+            "lat": 18.5991037,
+            "long": 73.8076053
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Maruti Mandir",
+            "lat": 18.5036332,
+            "long": 73.8201261
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Karve Putala",
+            "lat": 18.5023184,
+            "long": 73.8165041
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "More Vidyalaya",
+            "lat": 18.5104613,
+            "long": 73.8195239
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "LIC Colony",
+            "lat": 18.5108084,
+            "long": 73.8185112
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Alka Talkies",
+            "lat": 18.5128912,
+            "long": 73.8447895
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ambedkar Bhavan",
+            "lat": 18.524099,
+            "long": 73.8673735
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Anandnagar",
+            "lat": 18.5095652,
+            "long": 73.8144337
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Gandhi Bhavan",
+            "lat": 18.4960452,
+            "long": 73.8033806
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Apollo Talkies",
+            "lat": 18.5194896,
+            "long": 73.8645808
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Appa Balwant Chowk (Hujurpaga)",
+            "lat": 18.5148942,
+            "long": 73.8537471
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chitrashala",
+            "lat": 18.5130861,
+            "long": 73.8467444
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "City Post",
+            "lat": 18.5157161,
+            "long": 73.8566591
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Commonwealth",
+            "lat": 18.5143807,
+            "long": 73.8515993
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dakshinmukhi Maruti",
+            "lat": 18.5177947,
+            "long": 73.8539004
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "GPO",
+            "lat": 18.5235465,
+            "long": 73.8755291
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Gananjay Society",
+            "lat": 18.5001396,
+            "long": 73.8048194
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ganpati Chowk",
+            "lat": 18.5148843,
+            "long": 73.8549154
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Gokhale Hall",
+            "lat": 18.5140682,
+            "long": 73.8491322
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ideal Colony",
+            "lat": 18.5102141,
+            "long": 73.817114
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Jay Bhavani Nagar",
+            "lat": 18.5093847,
+            "long": 73.8125209
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Jilha Parishad",
+            "lat": 18.5234025,
+            "long": 73.8692408
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kasba Peth Police Chowki",
+            "lat": 18.5205286,
+            "long": 73.8558408
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lal Mahal",
+            "lat": 18.5185508,
+            "long": 73.8566475
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mahesh Vidyalaya",
+            "lat": 18.4998549,
+            "long": 73.8022593
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Petrol Pump (Karve Road)",
+            "lat": 18.5105082,
+            "long": 73.8348422
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Phadke Houd",
+            "lat": 18.5188684,
+            "long": 73.8601444
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pune Station Bus Stand",
+            "lat": 18.5276102,
+            "long": 73.872967
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sadashiv Peth Houd",
+            "lat": 18.5135108,
+            "long": 73.8506376
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sadhu Vaswani Chowk",
+            "lat": 18.5255769,
+            "long": 73.8765892
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sahajanand",
+            "lat": 18.4963603,
+            "long": 73.8020771
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sassoon Hospital",
+            "lat": 18.525038,
+            "long": 73.8715737
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shaniwarwada",
+            "lat": 18.5196781,
+            "long": 73.8544934
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vijay Talkies",
+            "lat": 18.5137283,
+            "long": 73.8461613
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vivekanand Society",
+            "lat": 18.5040538,
+            "long": 73.8055057
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dahanukar Colony",
+            "lat": 18.4952556,
+            "long": 73.8127293
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Gandhibhavan Corner",
+            "lat": 18.4949314,
+            "long": 73.8133194
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Appa Balwant Chowk",
+            "lat": 18.5164089,
+            "long": 73.8531058
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bharati Nagar",
+            "lat": 18.5076602,
+            "long": 73.7970293
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kachra Depot",
+            "lat": 18.5074591,
+            "long": 73.7993259
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kanyashala",
+            "lat": 18.5163274,
+            "long": 73.8508081
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kesariwada",
+            "lat": 18.5161391,
+            "long": 73.8490922
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mati Ganapati",
+            "lat": 18.5157742,
+            "long": 73.8467218
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nana Wada",
+            "lat": 18.5183421,
+            "long": 73.8562164
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Paramhans Corner",
+            "lat": 18.5070168,
+            "long": 73.8042777
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shastrinagar",
+            "lat": 18.5043079,
+            "long": 73.8039741
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vasant Talkies",
+            "lat": 18.5175013,
+            "long": 73.8562412
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chaturshrungi Mandir",
+            "lat": 18.5398943,
+            "long": 73.8297376
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lonavala ST Stand PMPML Bus Stop",
+            "lat": 18.7541823,
+            "long": 73.406909
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "DSK Vishwa Road",
+            "lat": 18.4470544,
+            "long": 73.8037137
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vitthalwadi Jagat Naka",
+            "lat": 18.4910236,
+            "long": 73.8331955
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sales Tax Office",
+            "lat": 18.5548956,
+            "long": 73.8899727
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "DSK Vishwa Main Gate;DSK VIshwa Main Gate Bus Stop",
+            "lat": 18.4471004,
+            "long": 73.7997794
+        },
+        {
+            "type": "railway_station",
+            "name": "Daundaj",
+            "lat": 18.229761,
+            "long": 74.1773903
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhosari-Sadguru Nagar Bus Depot",
+            "lat": 18.6320904,
+            "long": 73.8494433
+        },
+        {
+            "type": "bus_station",
+            "name": "Shewalewadi Bus Depot (Bus Station)",
+            "lat": 18.4954862,
+            "long": 73.9713563
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Patil Colony / Abhiruchi Mall",
+            "lat": 18.463068,
+            "long": 73.8150696
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vadgaon BK Bridge",
+            "lat": 18.4671456,
+            "long": 73.8183264
+        },
+        {
+            "type": "bus_station",
+            "name": "Old Sangvi Bus Stand (Bus Station)",
+            "lat": 18.5752031,
+            "long": 73.8260211
+        },
+        {
+            "type": "bus_station",
+            "name": "Shirur S.T Stand (Bus Station)",
+            "lat": 18.8275211,
+            "long": 74.3733401
+        },
+        {
+            "type": "railway_station",
+            "name": "Katphal",
+            "lat": 18.2330554,
+            "long": 74.5958191
+        },
+        {
+            "type": "bus_station",
+            "name": "Chakan (Bus Station)",
+            "lat": 18.7566483,
+            "long": 73.8586681
+        },
+        {
+            "type": "bus_station",
+            "name": "Talegaon Phata S.T. Stand (Bus Station)",
+            "lat": 18.7555737,
+            "long": 73.8591253
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Wipro company circle Bus Stop",
+            "lat": 18.5968082,
+            "long": 73.7177453
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Wakad Chowk BRTS Stop",
+            "lat": 18.5924133,
+            "long": 73.7616948
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0915\u0938\u092c\u093e \u092a\u0947\u0920",
+            "lat": 18.5214448,
+            "long": 73.8595458
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vanaz",
+            "lat": 18.5072121,
+            "long": 73.805226
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nalstop",
+            "lat": 18.507373,
+            "long": 73.8287717
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Garware College",
+            "lat": 18.5120038,
+            "long": 73.8380406
+        },
+        {
+            "type": "taxi_stand",
+            "name": "Ruturang Rikshaw Stand (Taxi Stand)",
+            "lat": 18.4859801,
+            "long": 73.8555211
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Janak Baba Dargah",
+            "lat": 18.5654818,
+            "long": 73.9440402
+        },
+        {
+            "type": "railway_station",
+            "name": "Talegaon",
+            "lat": 18.7351057,
+            "long": 73.6720899
+        },
+        {
+            "type": "railway_station",
+            "name": "Kanhe",
+            "lat": 18.7620969,
+            "long": 73.594046
+        },
+        {
+            "type": "bus_station",
+            "name": "Krishi Anusandhan Stn (Bus Station)",
+            "lat": 18.5512391,
+            "long": 73.8049943
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Akurdi chowk",
+            "lat": 18.6502123,
+            "long": 73.7853156
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lakshmi Nagar",
+            "lat": 18.4923891,
+            "long": 73.8498176
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "sarang society",
+            "lat": 18.4899588,
+            "long": 73.849857
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kule",
+            "lat": 18.5640407,
+            "long": 73.5772131
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "NANEGAON BUS STOP",
+            "lat": 18.5657116,
+            "long": 73.5751057
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mhasoba Gate",
+            "lat": 18.5320926,
+            "long": 73.8426659
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u092a\u0941\u0923\u0947 \u0938\u0947\u0902\u091f\u094d\u0930\u0932",
+            "lat": 18.5348369,
+            "long": 73.8386625
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rajyog Society",
+            "lat": 18.5661699,
+            "long": 73.7712022
+        },
+        {
+            "type": "railway_station",
+            "name": "Kadethan",
+            "lat": 18.4779352,
+            "long": 74.4224221
+        },
+        {
+            "type": "railway_station",
+            "name": "Patas",
+            "lat": 18.4734171,
+            "long": 74.4710129
+        },
+        {
+            "type": "railway_station",
+            "name": "Bhigwan",
+            "lat": 18.3173026,
+            "long": 74.7745532
+        },
+        {
+            "type": "railway_station",
+            "name": "Malthan",
+            "lat": 18.369051,
+            "long": 74.724294
+        },
+        {
+            "type": "railway_station",
+            "name": "Boribial",
+            "lat": 18.4079309,
+            "long": 74.6490189
+        },
+        {
+            "type": "railway_station",
+            "name": "Daund Junction",
+            "lat": 18.4639145,
+            "long": 74.5793013
+        },
+        {
+            "type": "railway_station",
+            "name": "Valha",
+            "lat": 18.183283,
+            "long": 74.1604193
+        },
+        {
+            "type": "railway_station",
+            "name": "Shirsai",
+            "lat": 18.3147616,
+            "long": 74.5783322
+        },
+        {
+            "type": "railway_station",
+            "name": "Ghorawadi",
+            "lat": 18.7213273,
+            "long": 73.6962042
+        },
+        {
+            "type": "railway_station",
+            "name": "Uruli",
+            "lat": 18.4937197,
+            "long": 74.1369658
+        },
+        {
+            "type": "railway_station",
+            "name": "Sirsuphal",
+            "lat": 18.3067959,
+            "long": 74.573588
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hinjawadi Maan Phase 3",
+            "lat": 18.5765564,
+            "long": 73.6881796
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Emcure bus stop",
+            "lat": 18.5960293,
+            "long": 73.7128372
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Tech Mahindra Bus Stop - DOWN",
+            "lat": 18.5810205,
+            "long": 73.6876401
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Infosys 2 bus stop",
+            "lat": 18.5933129,
+            "long": 73.7076507
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Tata Motors Bus Stop",
+            "lat": 18.5851307,
+            "long": 73.6963882
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Tata Johnson bus stop",
+            "lat": 18.5945319,
+            "long": 73.7280769
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0936\u093f\u0935\u093e\u091c\u0940 \u091a\u094c\u0915",
+            "lat": 18.5936535,
+            "long": 73.7368768
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hinjawadi Jakat Naka",
+            "lat": 18.5909767,
+            "long": 73.7469406
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Savtamali Mandir bus stop",
+            "lat": 18.5920773,
+            "long": 73.7546921
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rakshak Chowk bus stop",
+            "lat": 18.5811334,
+            "long": 73.7986382
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ambethan Chowk",
+            "lat": 18.7630077,
+            "long": 73.8613441
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vijay Oil Mill",
+            "lat": 18.7415846,
+            "long": 73.8592324
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rashe Phata",
+            "lat": 18.7430188,
+            "long": 73.8923724
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Prati Balaji Mandir (Ketkawale)",
+            "lat": 18.2570083,
+            "long": 73.9316307
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Poultry Farm",
+            "lat": 18.257612,
+            "long": 73.9263237
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Diwale Gaon",
+            "lat": 18.2443805,
+            "long": 73.9200223
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kapurhoal",
+            "lat": 18.2322965,
+            "long": 73.9128644
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhaji Mandai Kamshet",
+            "lat": 18.7571493,
+            "long": 73.5547465
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kamshet Corner",
+            "lat": 18.7614095,
+            "long": 73.5571169
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Raviraj Hotel",
+            "lat": 18.5833239,
+            "long": 73.8241571
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ramkrushna Mangal Karyalay",
+            "lat": 18.5860259,
+            "long": 73.8215323
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pooja Hospital",
+            "lat": 18.5889036,
+            "long": 73.8199757
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Suvarna Park",
+            "lat": 18.5911932,
+            "long": 73.8195868
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Navin Manapa School",
+            "lat": 18.5920042,
+            "long": 73.818732
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pimple Gurav",
+            "lat": 18.5930134,
+            "long": 73.81885
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vadgaon Mawal",
+            "lat": 18.7438014,
+            "long": 73.6307937
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pulgate",
+            "lat": 18.5060341,
+            "long": 73.8821368
+        },
+        {
+            "type": "bus_station",
+            "name": "New Wakadewadi MSRTC Bus Stand (Bus Station)",
+            "lat": 18.5434148,
+            "long": 73.8523989
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Aundh Gaon",
+            "lat": 18.5665501,
+            "long": 73.8120453
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Magzine Chowk",
+            "lat": 18.6330601,
+            "long": 73.8750908
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dehu Road Railway Station",
+            "lat": 18.6808748,
+            "long": 73.7354036
+        },
+        {
+            "type": "bus_station",
+            "name": "Nigdi (Bus Station)",
+            "lat": 18.6598134,
+            "long": 73.7772821
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Deccan Bus Stop Lane 1",
+            "lat": 18.5164368,
+            "long": 73.8429948
+        },
+        {
+            "type": "bus_station",
+            "name": "PMPML Bus Parking (Bus Station)",
+            "lat": 18.5338511,
+            "long": 73.8602685
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pimple Saudagar",
+            "lat": 18.6010447,
+            "long": 73.8027923
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shedani Phata",
+            "lat": 18.5282973,
+            "long": 73.5172598
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Swargate",
+            "lat": 18.4986771,
+            "long": 73.8578427
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhosari Gaon",
+            "lat": 18.6237985,
+            "long": 73.851119
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhosari Terminal",
+            "lat": 18.6245395,
+            "long": 73.8514606
+        },
+        {
+            "type": "bus_station",
+            "name": "Kesnand Phata (Bus Station)",
+            "lat": 18.5807136,
+            "long": 73.9875865
+        },
+        {
+            "type": "bus_station",
+            "name": "Saswad Pmpml Bus Stand (Bus Station)",
+            "lat": 18.3450232,
+            "long": 74.0313494
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pune Railway Station",
+            "lat": 18.528552,
+            "long": 73.8749691
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivajinagar Railway Station",
+            "lat": 18.5317393,
+            "long": 73.8511513
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sutarwadi Bus Stand",
+            "lat": 18.5416115,
+            "long": 73.7790762
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chinchwade Farm",
+            "lat": 18.633338,
+            "long": 73.7676895
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Akurdi Railway Station",
+            "lat": 18.6489881,
+            "long": 73.7653526
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ashok Bus Stop",
+            "lat": 18.6511778,
+            "long": 73.7751105
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shree Khandoba Chowk Akurdi",
+            "lat": 18.6497377,
+            "long": 73.7853682
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bajaj Auto",
+            "lat": 18.6537199,
+            "long": 73.7821169
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nigdi Rudra bus parking",
+            "lat": 18.6584799,
+            "long": 73.7779127
+        },
+        {
+            "type": "railway_station",
+            "name": "Shivajinagar Station",
+            "lat": 18.5304747,
+            "long": 73.8485711
+        },
+        {
+            "type": "railway_station",
+            "name": "Phugewadi",
+            "lat": 18.5911058,
+            "long": 73.8311472
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Deccan Gymkhana",
+            "lat": 18.5164257,
+            "long": 73.844458
+        },
+        {
+            "type": "railway_station",
+            "name": "Mangalwar Peth",
+            "lat": 18.5300875,
+            "long": 73.8654426
+        },
+        {
+            "type": "railway_station",
+            "name": "Ruby Hall Clinic",
+            "lat": 18.5327176,
+            "long": 73.8777486
+        },
+        {
+            "type": "railway_station",
+            "name": "District Court (Aqua Line)",
+            "lat": 18.5267201,
+            "long": 73.8577478
+        },
+        {
+            "type": "railway_station",
+            "name": "Sant Tukaram Nagar",
+            "lat": 18.6145248,
+            "long": 73.8157455
+        },
+        {
+            "type": "railway_station",
+            "name": "\u092e\u0902\u0921\u0908",
+            "lat": 18.5129081,
+            "long": 73.8569695
+        },
+        {
+            "type": "railway_station",
+            "name": "Agriculture College\u00a0Station",
+            "lat": 18.533006,
+            "long": 73.8414867
+        },
+        {
+            "type": "railway_station",
+            "name": "R.B.I.\u00a0Station",
+            "lat": 18.5363707,
+            "long": 73.8366919
+        },
+        {
+            "type": "metro_station",
+            "name": "Wakad Chowk\u00a0metro Station (Metro Station)",
+            "lat": 18.5905891,
+            "long": 73.7575185
+        },
+        {
+            "type": "railway_station",
+            "name": "\u0938\u094d\u0935\u093e\u0930\u0917\u0947\u091f",
+            "lat": 18.4997453,
+            "long": 73.8574604
+        },
+        {
+            "type": "railway_station",
+            "name": "Bopodi",
+            "lat": 18.5696675,
+            "long": 73.8381109
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shikrapur",
+            "lat": 18.6932392,
+            "long": 74.1334059
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Talegoan Phata",
+            "lat": 18.6919604,
+            "long": 74.1349682
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Karanje Nagar 2",
+            "lat": 18.6901081,
+            "long": 74.1368605
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kshitij vihar Society",
+            "lat": 18.6861384,
+            "long": 74.1393514
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Laxmi Mandir",
+            "lat": 18.6817221,
+            "long": 74.1418718
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shikrapur Bus Stand",
+            "lat": 18.6918766,
+            "long": 74.1341024
+        },
+        {
+            "type": "bus_station",
+            "name": "Kendriya Vidyalaya Lohgaon (Bus Station)",
+            "lat": 18.5778259,
+            "long": 73.903067
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vishrantwadi",
+            "lat": 18.5731845,
+            "long": 73.8813476
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Health Centre",
+            "lat": 18.5485137,
+            "long": 73.828007
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "University gate",
+            "lat": 18.5426929,
+            "long": 73.8287098
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Girls' Hostel",
+            "lat": 18.5514754,
+            "long": 73.8281451
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Pashan",
+            "lat": 18.5381403,
+            "long": 73.7977034
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kokate aali",
+            "lat": 18.5392669,
+            "long": 73.793825
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0926\u0924\u094d\u0924 \u092e\u0902\u0926\u0940\u0930 \u092a\u093e\u0937\u093e\u0923 \u0930\u0938\u094d\u0924\u093e",
+            "lat": 18.5410673,
+            "long": 73.7927896
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Balaji Mandir",
+            "lat": 18.5421557,
+            "long": 73.7911776
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Panchvati",
+            "lat": 18.5392135,
+            "long": 73.8095682
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "NCL",
+            "lat": 18.5396267,
+            "long": 73.8119688
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "PCMC Bhavan",
+            "lat": 18.629303,
+            "long": 73.8032748
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Maharashtra Housing Board Bus Stop",
+            "lat": 18.5617384,
+            "long": 73.8966809
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Nagpurchawl Bus Stop",
+            "lat": 18.5632318,
+            "long": 73.8931842
+        },
+        {
+            "type": "bus_station",
+            "name": "Supa Bus Station (Bus Station)",
+            "lat": 18.3374975,
+            "long": 74.3797218
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Baner Depot (D-Mart)",
+            "lat": 18.5669824,
+            "long": 73.7689519
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lonavala Railway Station PMPML Bus Stop",
+            "lat": 18.7528823,
+            "long": 73.4081223
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mankar chowk",
+            "lat": 18.5897385,
+            "long": 73.774282
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0924\u093e\u092a\u0915\u0940\u0930 \u091a\u094c\u0915",
+            "lat": 18.6118232,
+            "long": 73.7841624
+        },
+        {
+            "type": "bus_station",
+            "name": "DSK Vishwa Bus Stand;DSK Vishwa Bus Stop (Bus Station)",
+            "lat": 18.4432672,
+            "long": 73.7990024
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "C Bhausaheb Chavan Nagar Bus Stop",
+            "lat": 18.446917,
+            "long": 73.8016884
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kumar Pebble Park Bus Stop",
+            "lat": 18.4729949,
+            "long": 73.9347951
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Umbrya Ganapati Chowk",
+            "lat": 18.4474738,
+            "long": 73.8102021
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Azad Mandal Bus Stop",
+            "lat": 18.4506165,
+            "long": 73.8109561
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ganesh Nagar Bus Stop",
+            "lat": 18.4521205,
+            "long": 73.8111919
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Raikar Vasti Bus Stop",
+            "lat": 18.4538636,
+            "long": 73.811509
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sanas School",
+            "lat": 18.4605466,
+            "long": 73.8126473
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dhayari Ph.",
+            "lat": 18.4611636,
+            "long": 73.8128384
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Indian Hume Pipe Company",
+            "lat": 18.4704935,
+            "long": 73.8204146
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Manik Baug",
+            "lat": 18.4735946,
+            "long": 73.8216942
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Anand Nagar",
+            "lat": 18.4782576,
+            "long": 73.823807
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ranka",
+            "lat": 18.4820208,
+            "long": 73.826352
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rajaram Bridge",
+            "lat": 18.4874651,
+            "long": 73.8286246
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rajaram Brdg",
+            "lat": 18.4875808,
+            "long": 73.8291206
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vitthalvadi",
+            "lat": 18.4850441,
+            "long": 73.8279864
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Patwardhan Baug",
+            "lat": 18.4976012,
+            "long": 73.8324717
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kalpataru Society",
+            "lat": 18.6019249,
+            "long": 73.8160938
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u091c\u0917\u0924\u093e\u092a \u0921\u0947\u0905\u0930\u0940",
+            "lat": 18.5934033,
+            "long": 73.7843602
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivar Chowk",
+            "lat": 18.596249,
+            "long": 73.7891939
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vishwa Shanti Colony",
+            "lat": 18.5981366,
+            "long": 73.7990888
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Govind yashada Chowk",
+            "lat": 18.5973287,
+            "long": 73.8035777
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivraj Nagar",
+            "lat": 18.5997459,
+            "long": 73.7802329
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kalewadi Phata",
+            "lat": 18.6026434,
+            "long": 73.7766737
+        },
+        {
+            "type": "bus_station",
+            "name": "Atlas Copco (Bus Station)",
+            "lat": 18.596463,
+            "long": 73.8288356
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sutardara",
+            "lat": 18.5154515,
+            "long": 73.8078251
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mangalwar Peth Gadital",
+            "lat": 18.5270136,
+            "long": 73.864765
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hotel Woodland",
+            "lat": 18.5247685,
+            "long": 73.8748013
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Council Hall",
+            "lat": 18.524777,
+            "long": 73.8779455
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u092e\u093e\u0928\u0915\u0930 \u091a\u094c\u0915",
+            "lat": 18.5906389,
+            "long": 73.7732913
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0938\u0902\u0924\u094b\u0937 \u0928\u0917\u0930",
+            "lat": 18.6077259,
+            "long": 73.7719663
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "MITCON Bus Stop",
+            "lat": 18.5750647,
+            "long": 73.7658234
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Moze College Bus Stop",
+            "lat": 18.5749887,
+            "long": 73.7698866
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sai Chawk Bus Stop",
+            "lat": 18.5747301,
+            "long": 73.770678
+        },
+        {
+            "type": "bus_station",
+            "name": "Otur Bus Stand (Bus Station)",
+            "lat": 19.2605024,
+            "long": 73.983292
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Savitri Phule Udyan",
+            "lat": 18.5920188,
+            "long": 73.7827318
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "\u0915\u0938\u094d\u092a\u091f\u0947 \u091a\u094c\u0915",
+            "lat": 18.5896862,
+            "long": 73.7784749
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Narayangaon ST Stand",
+            "lat": 19.1175381,
+            "long": 73.9736558
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Fursungi Bus Stop",
+            "lat": 18.4735113,
+            "long": 73.9752078
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kaspate Vasti Shala",
+            "lat": 18.59443,
+            "long": 73.7735725
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kalas",
+            "lat": 18.5799648,
+            "long": 73.8763899
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Anand park",
+            "lat": 18.5564699,
+            "long": 73.8092899
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ma Na Pa Bus Stop",
+            "lat": 18.5237519,
+            "long": 73.8551732
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Balewadi bus stop",
+            "lat": 18.5747416,
+            "long": 73.7638583
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hinjawadi MSRTC Bus Stand",
+            "lat": 18.5913804,
+            "long": 73.7570676
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sant Tukaram Mangal Karyalaya",
+            "lat": 18.60442,
+            "long": 73.7507956
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivneri bus stop",
+            "lat": 18.6092261,
+            "long": 73.7504314
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhumkar Vasti Bus Stop",
+            "lat": 18.6033064,
+            "long": 73.749845
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhumkar Nagar",
+            "lat": 18.6030272,
+            "long": 73.7494134
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bijli Nagar",
+            "lat": 18.6442614,
+            "long": 73.7693083
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kolhewadi / CWPRS Main Gate PMPML Bus Stop",
+            "lat": 18.4447807,
+            "long": 73.7849623
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kirkatwadi PMPML Bus Stop",
+            "lat": 18.4463007,
+            "long": 73.7888904
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bharat Jyoti Bus Stop",
+            "lat": 18.4717266,
+            "long": 73.8635676
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shiv Parvati Mandir",
+            "lat": 18.6661935,
+            "long": 73.8013403
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Radha Chowk",
+            "lat": 18.5698312,
+            "long": 73.7650405
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivaji Chowk",
+            "lat": 18.5913375,
+            "long": 73.7391175
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Infosys Circle Phase 1",
+            "lat": 18.5865002,
+            "long": 73.7333108
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kunal icon society",
+            "lat": 18.5940357,
+            "long": 73.7910072
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivaji Nagar",
+            "lat": 18.5321548,
+            "long": 73.8496014
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "District Court",
+            "lat": 18.5267307,
+            "long": 73.856888
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chhatrapati Sambhaji Udyan",
+            "lat": 18.5196592,
+            "long": 73.8469712
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "PMC Bhavan",
+            "lat": 18.5224972,
+            "long": 73.8528226
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mahabaleshwar Hotel",
+            "lat": 18.5548675,
+            "long": 73.7987268
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Keshav Nagar Bus Stop",
+            "lat": 18.534906,
+            "long": 73.9442523
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Lagad Mala PMPML Bus Stop",
+            "lat": 18.45823,
+            "long": 73.8080676
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chandani Chowk MSRTC Bus Stop",
+            "lat": 18.5074473,
+            "long": 73.7816991
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vitbhatti Pashan",
+            "lat": 18.5443616,
+            "long": 73.780834
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ramwadi",
+            "lat": 18.5571164,
+            "long": 73.9085719
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bund Garden",
+            "lat": 18.540599,
+            "long": 73.8834176
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Yerwada",
+            "lat": 18.5453203,
+            "long": 73.8866176
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kalyani Nagar",
+            "lat": 18.5444651,
+            "long": 73.9056677
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vadgaon BK Highway Bridge",
+            "lat": 18.4638279,
+            "long": 73.8188517
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Navale Bridge",
+            "lat": 18.4599857,
+            "long": 73.8231277
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Krushnai Mangal Karyalaya",
+            "lat": 18.4589452,
+            "long": 73.825376
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Hotel Srushti Bypass Road",
+            "lat": 18.4563806,
+            "long": 73.8312554
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ambegaon BK",
+            "lat": 18.4544594,
+            "long": 73.8370091
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Indraprabha Society(Shinde petrol pump)",
+            "lat": 18.6672692,
+            "long": 73.7279537
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "TC Colony",
+            "lat": 18.6698109,
+            "long": 73.7303457
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Raodegaon",
+            "lat": 18.5301836,
+            "long": 73.58563
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Tahsildar Kacheri",
+            "lat": 18.5243265,
+            "long": 73.616555
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Wonder City (Katraj)",
+            "lat": 18.4499361,
+            "long": 73.8534763
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chaturshringi temple Bus stop",
+            "lat": 18.5379131,
+            "long": 73.8300459
+        },
+        {
+            "type": "railway_station",
+            "name": "Daund Junction Chord Line",
+            "lat": 18.4667083,
+            "long": 74.5526912
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "RND Bus Stop",
+            "lat": 18.5771688,
+            "long": 73.8766068
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Dighi Bus Stop",
+            "lat": 18.6131481,
+            "long": 73.8729335
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vishrantwadi Bus stop",
+            "lat": 18.5726561,
+            "long": 73.8793844
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Maruti Mandir Bus top",
+            "lat": 18.7197308,
+            "long": 73.6827627
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shadal baba darga Bus stop",
+            "lat": 18.5445282,
+            "long": 73.8777699
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Jijamata chowk",
+            "lat": 18.7216587,
+            "long": 73.6844028
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Charholi Phata",
+            "lat": 18.6609726,
+            "long": 73.8865635
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Thorya Paduka Temple",
+            "lat": 18.6403704,
+            "long": 73.876977
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Mauli Nagar",
+            "lat": 18.6369364,
+            "long": 73.8747603
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Wadmukhwadi phata",
+            "lat": 18.6545958,
+            "long": 73.8844301
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Chovisawadi phata",
+            "lat": 18.6579792,
+            "long": 73.8858732
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sankalp Garden",
+            "lat": 18.6500031,
+            "long": 73.8817823
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Amale wadi Bus stop",
+            "lat": 19.198302,
+            "long": 73.7840846
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Baner Odha",
+            "lat": 18.5616689,
+            "long": 73.7856961
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Prabhavee Tech Park",
+            "lat": 18.5642855,
+            "long": 73.7788814
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kalamkar Chowk",
+            "lat": 18.564355,
+            "long": 73.7755344
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sadanand Hotel",
+            "lat": 18.5683887,
+            "long": 73.7670082
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shitaladevi Nagar",
+            "lat": 18.5721903,
+            "long": 73.7587496
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Suryamukhi Ganesh Mandir",
+            "lat": 18.5737498,
+            "long": 73.7562532
+        },
+        {
+            "type": "bus_station",
+            "name": "Mhalunge Gaon (Bajirao Padale Chowk) (Bus Station)",
+            "lat": 18.5646158,
+            "long": 73.7357921
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Kapil Malhar",
+            "lat": 18.5589378,
+            "long": 73.7916339
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "More Baug / Sawant Vihar BRT",
+            "lat": 18.4494051,
+            "long": 73.8582561
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Katraj",
+            "lat": 18.4475906,
+            "long": 73.858481
+        },
+        {
+            "type": "bus_station",
+            "name": "Late Rajiv Gandhi Udyan BRT (Bus Station)",
+            "lat": 18.4534566,
+            "long": 73.8584239
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Katraj (Bypass) Bus Stop",
+            "lat": 18.448409,
+            "long": 73.8577264
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Datta Nagar Katraj Dehu Road Bypass",
+            "lat": 18.4508339,
+            "long": 73.8499642
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Trimurti Garden",
+            "lat": 18.4523348,
+            "long": 73.8440192
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Abhinav College Ambegaon BK",
+            "lat": 18.4534878,
+            "long": 73.8400852
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Shivsrushti Ambegaon BK",
+            "lat": 18.4554889,
+            "long": 73.8358649
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Indu Lawns Bus Stop",
+            "lat": 18.4576169,
+            "long": 73.8353436
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vishwa Vihar Society",
+            "lat": 18.4589354,
+            "long": 73.8355888
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Saurabh Palace",
+            "lat": 18.4610934,
+            "long": 73.8359449
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Sinhgad College (Ambegaon BK)",
+            "lat": 18.4628809,
+            "long": 73.8364369
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "District Court (Pink Line)",
+            "lat": 18.5282969,
+            "long": 73.8564202
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bharati Vidyapeeth",
+            "lat": 18.4572881,
+            "long": 73.8513859
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Icchapurti Ganesh Mandir Bus Stop",
+            "lat": 18.4556392,
+            "long": 73.8510149
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Thorve School",
+            "lat": 18.4540122,
+            "long": 73.851371
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bharati Vidyapeeth School",
+            "lat": 18.4566331,
+            "long": 73.8534034
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Rajaram Gas Agency",
+            "lat": 18.4547969,
+            "long": 73.853686
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Katraj Dairy",
+            "lat": 18.4544323,
+            "long": 73.8580786
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Venutai Chavan College",
+            "lat": 18.4691008,
+            "long": 73.8337052
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Venutai Chavan College Paytha",
+            "lat": 18.4687021,
+            "long": 73.8328628
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Brahma Chaitanya",
+            "lat": 18.4676108,
+            "long": 73.8283542
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Jadhavnagar Galli No.11",
+            "lat": 18.4666311,
+            "long": 73.8244336
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Vadgaon Budruk Bus Stand",
+            "lat": 18.4674799,
+            "long": 73.8217951
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ganga Goel Society",
+            "lat": 18.4701253,
+            "long": 73.8231284
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Bhekrainagar Depot",
+            "lat": 18.4843203,
+            "long": 73.9532582
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Ganganagar Saswad Road",
+            "lat": 18.487881,
+            "long": 73.9518451
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "IBM",
+            "lat": 18.4893616,
+            "long": 73.9505071
+        },
+        {
+            "type": "public_transport_stop",
+            "name": "Satyapuram / Tukai Darshan",
+            "lat": 18.4914355,
+            "long": 73.9489198
+        },
+        {
+            "type": "metro_station",
+            "name": "PCMC Metro Station",
+            "lat": 18.6298,
+            "long": 73.7997
+        },
+        {
+            "type": "metro_station",
+            "name": "Sant Tukaram Nagar Metro Station",
+            "lat": 18.617,
+            "long": 73.8035
+        },
+        {
+            "type": "metro_station",
+            "name": "Bhosari Metro Station",
+            "lat": 18.6135,
+            "long": 73.8198
+        },
+        {
+            "type": "metro_station",
+            "name": "Kasarwadi Metro Station",
+            "lat": 18.6054,
+            "long": 73.8209
+        },
+        {
+            "type": "metro_station",
+            "name": "Phugewadi Metro Station",
+            "lat": 18.5927,
+            "long": 73.8202
+        },
+        {
+            "type": "metro_station",
+            "name": "Dapodi Metro Station",
+            "lat": 18.5847,
+            "long": 73.8337
+        },
+        {
+            "type": "metro_station",
+            "name": "Bopodi Metro Station",
+            "lat": 18.5791,
+            "long": 73.8393
+        },
+        {
+            "type": "metro_station",
+            "name": "Khadki Metro Station",
+            "lat": 18.5668,
+            "long": 73.8494
+        },
+        {
+            "type": "metro_station",
+            "name": "Range Hills Metro Station",
+            "lat": 18.5597,
+            "long": 73.8573
+        },
+        {
+            "type": "metro_station",
+            "name": "Shivajinagar Metro Station",
+            "lat": 18.5314,
+            "long": 73.8523
+        },
+        {
+            "type": "metro_station",
+            "name": "Civil Court Metro Station",
+            "lat": 18.5195,
+            "long": 73.8577
+        },
+        {
+            "type": "metro_station",
+            "name": "Budhwar Peth Metro Station",
+            "lat": 18.5161,
+            "long": 73.8554
+        },
+        {
+            "type": "metro_station",
+            "name": "Mandai Metro Station",
+            "lat": 18.5102,
+            "long": 73.8581
+        },
+        {
+            "type": "metro_station",
+            "name": "Swargate Metro Station",
+            "lat": 18.501,
+            "long": 73.8656
+        },
+        {
+            "type": "metro_station",
+            "name": "Vanaz Metro Station",
+            "lat": 18.5054,
+            "long": 73.8074
+        },
+        {
+            "type": "metro_station",
+            "name": "Anand Nagar Metro Station",
+            "lat": 18.5073,
+            "long": 73.8128
+        },
+        {
+            "type": "metro_station",
+            "name": "Nal Stop Metro Station",
+            "lat": 18.5145,
+            "long": 73.8238
+        },
+        {
+            "type": "metro_station",
+            "name": "Garware College Metro Station",
+            "lat": 18.5186,
+            "long": 73.8296
+        },
+        {
+            "type": "metro_station",
+            "name": "Deccan Gymkhana Metro Station",
+            "lat": 18.5204,
+            "long": 73.8363
+        },
+        {
+            "type": "metro_station",
+            "name": "Chhatrapati Sambhaji Udyan Metro Station",
+            "lat": 18.5231,
+            "long": 73.8425
+        },
+        {
+            "type": "metro_station",
+            "name": "PMC Metro Station",
+            "lat": 18.5259,
+            "long": 73.8485
+        },
+        {
+            "type": "metro_station",
+            "name": "Mangalwar Peth Metro Station",
+            "lat": 18.5202,
+            "long": 73.8664
+        },
+        {
+            "type": "metro_station",
+            "name": "Pune Railway Station Metro Station",
+            "lat": 18.5285,
+            "long": 73.8741
+        },
+        {
+            "type": "metro_station",
+            "name": "Ruby Hall Clinic Metro Station",
+            "lat": 18.5316,
+            "long": 73.8795
+        },
+        {
+            "type": "metro_station",
+            "name": "Bund Garden Metro Station",
+            "lat": 18.5354,
+            "long": 73.8838
+        },
+        {
+            "type": "metro_station",
+            "name": "Yerawada Metro Station",
+            "lat": 18.5443,
+            "long": 73.8872
+        },
+        {
+            "type": "metro_station",
+            "name": "Kalyani Nagar Metro Station",
+            "lat": 18.5483,
+            "long": 73.9012
+        },
+        {
+            "type": "metro_station",
+            "name": "Ramwadi Metro Station",
+            "lat": 18.5537,
+            "long": 73.9134
+        },
+        {
+            "type": "bus_station",
+            "name": "Swargate Bus Station",
+            "lat": 18.5008,
+            "long": 73.864
+        },
+        {
+            "type": "bus_station",
+            "name": "Shivajinagar Bus Stand",
+            "lat": 18.5312,
+            "long": 73.8513
+        },
+        {
+            "type": "bus_station",
+            "name": "Hadapsar Bus Stand",
+            "lat": 18.4966,
+            "long": 73.927
+        },
+        {
+            "type": "bus_station",
+            "name": "Nigdi Bus Depot",
+            "lat": 18.6515,
+            "long": 73.7636
+        },
+        {
+            "type": "bus_station",
+            "name": "Hinjewadi Bus Stand",
+            "lat": 18.5912,
+            "long": 73.7374
+        },
+        {
+            "type": "railway_station",
+            "name": "Khadki Railway Station",
+            "lat": 18.5664,
+            "long": 73.849
+        },
+        {
+            "type": "railway_station",
+            "name": "Dapodi Railway Station",
+            "lat": 18.5842,
+            "long": 73.8335
+        }
+    ]
+}

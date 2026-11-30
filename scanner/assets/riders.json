@@ -1,0 +1,1404 @@
+{
+    "riders": [
+        {
+            "type": "bike",
+            "name": "bike-1",
+            "company": "rapido",
+            "lat": 18.763092,
+            "long": 73.861653
+        },
+        {
+            "type": "bike",
+            "name": "bike-2",
+            "company": "rapido",
+            "lat": 18.629843,
+            "long": 73.799763
+        },
+        {
+            "type": "bike",
+            "name": "bike-3",
+            "company": "rapido",
+            "lat": 18.532092,
+            "long": 73.85083
+        },
+        {
+            "type": "bike",
+            "name": "bike-4",
+            "company": "rapido",
+            "lat": 18.523418,
+            "long": 73.854631
+        },
+        {
+            "type": "bike",
+            "name": "bike-5",
+            "company": "rapido",
+            "lat": 18.515002,
+            "long": 73.856345
+        },
+        {
+            "type": "bike",
+            "name": "bike-6",
+            "company": "rapido",
+            "lat": 18.474448,
+            "long": 73.813438
+        },
+        {
+            "type": "bike",
+            "name": "bike-7",
+            "company": "rapido",
+            "lat": 18.5692,
+            "long": 73.765806
+        },
+        {
+            "type": "bike",
+            "name": "bike-8",
+            "company": "rapido",
+            "lat": 18.762635,
+            "long": 73.593169
+        },
+        {
+            "type": "bike",
+            "name": "bike-9",
+            "company": "rapido",
+            "lat": 18.460712,
+            "long": 73.812792
+        },
+        {
+            "type": "bike",
+            "name": "bike-10",
+            "company": "rapido",
+            "lat": 18.597831,
+            "long": 73.791758
+        },
+        {
+            "type": "bike",
+            "name": "bike-11",
+            "company": "rapido",
+            "lat": 18.624175,
+            "long": 73.850617
+        },
+        {
+            "type": "bike",
+            "name": "bike-12",
+            "company": "rapido",
+            "lat": 18.574354,
+            "long": 73.76546
+        },
+        {
+            "type": "bike",
+            "name": "bike-13",
+            "company": "rapido",
+            "lat": 18.527543,
+            "long": 73.874094
+        },
+        {
+            "type": "bike",
+            "name": "bike-14",
+            "company": "rapido",
+            "lat": 18.604121,
+            "long": 73.751719
+        },
+        {
+            "type": "bike",
+            "name": "bike-15",
+            "company": "rapido",
+            "lat": 18.152766,
+            "long": 74.577348
+        },
+        {
+            "type": "bike",
+            "name": "bike-16",
+            "company": "rapido",
+            "lat": 18.503314,
+            "long": 73.808377
+        },
+        {
+            "type": "bike",
+            "name": "bike-17",
+            "company": "rapido",
+            "lat": 18.443356,
+            "long": 73.798831
+        },
+        {
+            "type": "bike",
+            "name": "bike-18",
+            "company": "rapido",
+            "lat": 18.516966,
+            "long": 73.85301
+        },
+        {
+            "type": "bike",
+            "name": "bike-19",
+            "company": "rapido",
+            "lat": 18.539334,
+            "long": 73.793385
+        },
+        {
+            "type": "bike",
+            "name": "bike-20",
+            "company": "rapido",
+            "lat": 18.57773,
+            "long": 73.877218
+        },
+        {
+            "type": "bike",
+            "name": "bike-21",
+            "company": "rapido",
+            "lat": 18.495585,
+            "long": 73.814271
+        },
+        {
+            "type": "bike",
+            "name": "bike-22",
+            "company": "rapido",
+            "lat": 18.613728,
+            "long": 73.815323
+        },
+        {
+            "type": "bike",
+            "name": "bike-23",
+            "company": "rapido",
+            "lat": 18.528454,
+            "long": 73.874663
+        },
+        {
+            "type": "bike",
+            "name": "bike-24",
+            "company": "rapido",
+            "lat": 18.528405,
+            "long": 73.856498
+        },
+        {
+            "type": "bike",
+            "name": "bike-25",
+            "company": "rapido",
+            "lat": 18.53063,
+            "long": 73.852046
+        },
+        {
+            "type": "bike",
+            "name": "bike-26",
+            "company": "rapido",
+            "lat": 18.478659,
+            "long": 74.422938
+        },
+        {
+            "type": "bike",
+            "name": "bike-27",
+            "company": "rapido",
+            "lat": 18.500421,
+            "long": 73.866104
+        },
+        {
+            "type": "bike",
+            "name": "bike-28",
+            "company": "rapido",
+            "lat": 18.592687,
+            "long": 73.762203
+        },
+        {
+            "type": "bike",
+            "name": "bike-29",
+            "company": "rapido",
+            "lat": 18.459315,
+            "long": 73.823325
+        },
+        {
+            "type": "bike",
+            "name": "bike-30",
+            "company": "rapido",
+            "lat": 19.204219,
+            "long": 73.869849
+        },
+        {
+            "type": "bike",
+            "name": "bike-31",
+            "company": "rapido",
+            "lat": 18.52955,
+            "long": 73.87525
+        },
+        {
+            "type": "bike",
+            "name": "bike-32",
+            "company": "rapido",
+            "lat": 18.502604,
+            "long": 73.798752
+        },
+        {
+            "type": "bike",
+            "name": "bike-33",
+            "company": "rapido",
+            "lat": 18.520686,
+            "long": 73.866397
+        },
+        {
+            "type": "bike",
+            "name": "bike-34",
+            "company": "rapido",
+            "lat": 18.592499,
+            "long": 73.754665
+        },
+        {
+            "type": "bike",
+            "name": "bike-35",
+            "company": "rapido",
+            "lat": 18.456917,
+            "long": 73.852411
+        },
+        {
+            "type": "bike",
+            "name": "bike-36",
+            "company": "rapido",
+            "lat": 18.5613,
+            "long": 73.786223
+        },
+        {
+            "type": "bike",
+            "name": "bike-37",
+            "company": "rapido",
+            "lat": 18.502975,
+            "long": 73.807046
+        },
+        {
+            "type": "bike",
+            "name": "bike-38",
+            "company": "rapido",
+            "lat": 18.506448,
+            "long": 73.8278
+        },
+        {
+            "type": "bike",
+            "name": "bike-39",
+            "company": "rapido",
+            "lat": 18.457443,
+            "long": 73.834698
+        },
+        {
+            "type": "bike",
+            "name": "bike-40",
+            "company": "rapido",
+            "lat": 18.538669,
+            "long": 73.79864
+        },
+        {
+            "type": "bike",
+            "name": "bike-41",
+            "company": "rapido",
+            "lat": 18.566741,
+            "long": 73.849746
+        },
+        {
+            "type": "bike",
+            "name": "bike-42",
+            "company": "rapido",
+            "lat": 18.584903,
+            "long": 73.834561
+        },
+        {
+            "type": "bike",
+            "name": "bike-43",
+            "company": "rapido",
+            "lat": 18.539918,
+            "long": 73.808806
+        },
+        {
+            "type": "bike",
+            "name": "bike-44",
+            "company": "rapido",
+            "lat": 18.750629,
+            "long": 73.406997
+        },
+        {
+            "type": "bike",
+            "name": "bike-45",
+            "company": "rapido",
+            "lat": 18.742194,
+            "long": 73.891947
+        },
+        {
+            "type": "bike",
+            "name": "bike-46",
+            "company": "rapido",
+            "lat": 18.477785,
+            "long": 74.422161
+        },
+        {
+            "type": "bike",
+            "name": "bike-47",
+            "company": "rapido",
+            "lat": 18.486516,
+            "long": 73.829274
+        },
+        {
+            "type": "bike",
+            "name": "bike-48",
+            "company": "rapido",
+            "lat": 18.585537,
+            "long": 73.820874
+        },
+        {
+            "type": "bike",
+            "name": "bike-49",
+            "company": "rapido",
+            "lat": 18.70101,
+            "long": 73.709152
+        },
+        {
+            "type": "bike",
+            "name": "bike-50",
+            "company": "rapido",
+            "lat": 18.756144,
+            "long": 73.858551
+        },
+        {
+            "type": "bike",
+            "name": "bike-51",
+            "company": "rapido",
+            "lat": 18.466771,
+            "long": 73.817539
+        },
+        {
+            "type": "bike",
+            "name": "bike-52",
+            "company": "rapido",
+            "lat": 18.307375,
+            "long": 74.573241
+        },
+        {
+            "type": "bike",
+            "name": "bike-53",
+            "company": "rapido",
+            "lat": 18.317151,
+            "long": 74.774682
+        },
+        {
+            "type": "bike",
+            "name": "bike-54",
+            "company": "rapido",
+            "lat": 18.582014,
+            "long": 73.833287
+        },
+        {
+            "type": "bike",
+            "name": "bike-55",
+            "company": "rapido",
+            "lat": 18.518903,
+            "long": 73.864499
+        },
+        {
+            "type": "bike",
+            "name": "bike-56",
+            "company": "rapido",
+            "lat": 18.513589,
+            "long": 73.846775
+        },
+        {
+            "type": "bike",
+            "name": "bike-57",
+            "company": "rapido",
+            "lat": 19.116946,
+            "long": 73.974201
+        },
+        {
+            "type": "bike",
+            "name": "bike-58",
+            "company": "rapido",
+            "lat": 18.511628,
+            "long": 73.971241
+        },
+        {
+            "type": "bike",
+            "name": "bike-59",
+            "company": "rapido",
+            "lat": 18.582259,
+            "long": 73.831837
+        },
+        {
+            "type": "bike",
+            "name": "bike-60",
+            "company": "rapido",
+            "lat": 18.54965,
+            "long": 73.810103
+        },
+        {
+            "type": "bike",
+            "name": "bike-61",
+            "company": "rapido",
+            "lat": 18.515318,
+            "long": 73.846286
+        },
+        {
+            "type": "bike",
+            "name": "bike-62",
+            "company": "rapido",
+            "lat": 18.544427,
+            "long": 73.779859
+        },
+        {
+            "type": "bike",
+            "name": "bike-63",
+            "company": "rapido",
+            "lat": 18.606002,
+            "long": 73.821407
+        },
+        {
+            "type": "bike",
+            "name": "bike-64",
+            "company": "rapido",
+            "lat": 18.49899,
+            "long": 73.802164
+        },
+        {
+            "type": "bike",
+            "name": "bike-65",
+            "company": "rapido",
+            "lat": 18.519988,
+            "long": 73.866659
+        },
+        {
+            "type": "bike",
+            "name": "bike-66",
+            "company": "rapido",
+            "lat": 18.507557,
+            "long": 73.812866
+        },
+        {
+            "type": "bike",
+            "name": "bike-67",
+            "company": "rapido",
+            "lat": 18.533166,
+            "long": 73.860789
+        },
+        {
+            "type": "bike",
+            "name": "bike-68",
+            "company": "rapido",
+            "lat": 18.457826,
+            "long": 74.001764
+        },
+        {
+            "type": "bike",
+            "name": "bike-69",
+            "company": "rapido",
+            "lat": 18.526004,
+            "long": 73.928729
+        },
+        {
+            "type": "bike",
+            "name": "bike-70",
+            "company": "rapido",
+            "lat": 18.525695,
+            "long": 73.847953
+        },
+        {
+            "type": "bike",
+            "name": "bike-71",
+            "company": "rapido",
+            "lat": 18.605135,
+            "long": 73.750575
+        },
+        {
+            "type": "bike",
+            "name": "bike-72",
+            "company": "rapido",
+            "lat": 18.681412,
+            "long": 73.734473
+        },
+        {
+            "type": "bike",
+            "name": "bike-73",
+            "company": "rapido",
+            "lat": 18.601403,
+            "long": 73.801839
+        },
+        {
+            "type": "bike",
+            "name": "bike-74",
+            "company": "rapido",
+            "lat": 18.453777,
+            "long": 73.851993
+        },
+        {
+            "type": "bike",
+            "name": "bike-75",
+            "company": "rapido",
+            "lat": 18.508444,
+            "long": 73.831227
+        },
+        {
+            "type": "bike",
+            "name": "bike-76",
+            "company": "rapido",
+            "lat": 18.517631,
+            "long": 73.82954
+        },
+        {
+            "type": "bike",
+            "name": "bike-77",
+            "company": "rapido",
+            "lat": 18.233536,
+            "long": 74.595053
+        },
+        {
+            "type": "bike",
+            "name": "bike-78",
+            "company": "rapido",
+            "lat": 18.511412,
+            "long": 73.838585
+        },
+        {
+            "type": "bike",
+            "name": "bike-79",
+            "company": "rapido",
+            "lat": 18.374137,
+            "long": 74.593273
+        },
+        {
+            "type": "bike",
+            "name": "bike-80",
+            "company": "rapido",
+            "lat": 18.545408,
+            "long": 73.904994
+        },
+        {
+            "type": "cab",
+            "name": "cab-81",
+            "company": "uber",
+            "lat": 18.541508,
+            "long": 73.790844
+        },
+        {
+            "type": "cab",
+            "name": "cab-82",
+            "company": "uber",
+            "lat": 18.30634,
+            "long": 74.573809
+        },
+        {
+            "type": "cab",
+            "name": "cab-83",
+            "company": "ola",
+            "lat": 18.53999,
+            "long": 73.811735
+        },
+        {
+            "type": "cab",
+            "name": "cab-84",
+            "company": "ola",
+            "lat": 18.500595,
+            "long": 73.86501
+        },
+        {
+            "type": "cab",
+            "name": "cab-85",
+            "company": "uber",
+            "lat": 18.516229,
+            "long": 73.84355
+        },
+        {
+            "type": "cab",
+            "name": "cab-86",
+            "company": "ola",
+            "lat": 18.605362,
+            "long": 73.820841
+        },
+        {
+            "type": "cab",
+            "name": "cab-87",
+            "company": "ola",
+            "lat": 18.541472,
+            "long": 73.778646
+        },
+        {
+            "type": "cab",
+            "name": "cab-88",
+            "company": "ola",
+            "lat": 18.53452,
+            "long": 73.884172
+        },
+        {
+            "type": "cab",
+            "name": "cab-89",
+            "company": "uber",
+            "lat": 18.531267,
+            "long": 73.853171
+        },
+        {
+            "type": "cab",
+            "name": "cab-90",
+            "company": "ola",
+            "lat": 18.513817,
+            "long": 73.824408
+        },
+        {
+            "type": "cab",
+            "name": "cab-91",
+            "company": "ola",
+            "lat": 18.596009,
+            "long": 73.829571
+        },
+        {
+            "type": "cab",
+            "name": "cab-92",
+            "company": "uber",
+            "lat": 18.523389,
+            "long": 73.86994
+        },
+        {
+            "type": "cab",
+            "name": "cab-93",
+            "company": "ola",
+            "lat": 18.523603,
+            "long": 73.871517
+        },
+        {
+            "type": "cab",
+            "name": "cab-94",
+            "company": "uber",
+            "lat": 18.46322,
+            "long": 74.579316
+        },
+        {
+            "type": "cab",
+            "name": "cab-95",
+            "company": "uber",
+            "lat": 18.630497,
+            "long": 73.800115
+        },
+        {
+            "type": "cab",
+            "name": "cab-96",
+            "company": "ola",
+            "lat": 18.658312,
+            "long": 73.777768
+        },
+        {
+            "type": "cab",
+            "name": "cab-97",
+            "company": "ola",
+            "lat": 18.524144,
+            "long": 73.61563
+        },
+        {
+            "type": "cab",
+            "name": "cab-98",
+            "company": "uber",
+            "lat": 18.592693,
+            "long": 73.818114
+        },
+        {
+            "type": "cab",
+            "name": "cab-99",
+            "company": "uber",
+            "lat": 18.453688,
+            "long": 73.837573
+        },
+        {
+            "type": "cab",
+            "name": "cab-100",
+            "company": "uber",
+            "lat": 18.570199,
+            "long": 73.765366
+        },
+        {
+            "type": "cab",
+            "name": "cab-101",
+            "company": "uber",
+            "lat": 18.456431,
+            "long": 74.001824
+        },
+        {
+            "type": "cab",
+            "name": "cab-102",
+            "company": "uber",
+            "lat": 18.529738,
+            "long": 73.873752
+        },
+        {
+            "type": "cab",
+            "name": "cab-103",
+            "company": "ola",
+            "lat": 18.565341,
+            "long": 73.943997
+        },
+        {
+            "type": "cab",
+            "name": "cab-104",
+            "company": "uber",
+            "lat": 18.514797,
+            "long": 73.848966
+        },
+        {
+            "type": "cab",
+            "name": "cab-105",
+            "company": "uber",
+            "lat": 18.182783,
+            "long": 74.159992
+        },
+        {
+            "type": "cab",
+            "name": "cab-106",
+            "company": "ola",
+            "lat": 18.452141,
+            "long": 73.843975
+        },
+        {
+            "type": "cab",
+            "name": "cab-107",
+            "company": "uber",
+            "lat": 18.591509,
+            "long": 73.761478
+        },
+        {
+            "type": "cab",
+            "name": "cab-108",
+            "company": "uber",
+            "lat": 18.586993,
+            "long": 73.733268
+        },
+        {
+            "type": "cab",
+            "name": "cab-109",
+            "company": "ola",
+            "lat": 18.507329,
+            "long": 73.797684
+        },
+        {
+            "type": "cab",
+            "name": "cab-110",
+            "company": "ola",
+            "lat": 18.463559,
+            "long": 73.815425
+        },
+        {
+            "type": "cab",
+            "name": "cab-111",
+            "company": "uber",
+            "lat": 18.484972,
+            "long": 73.953137
+        },
+        {
+            "type": "cab",
+            "name": "cab-112",
+            "company": "ola",
+            "lat": 18.44419,
+            "long": 73.785041
+        },
+        {
+            "type": "cab",
+            "name": "cab-113",
+            "company": "ola",
+            "lat": 18.719291,
+            "long": 73.682438
+        },
+        {
+            "type": "cab",
+            "name": "cab-114",
+            "company": "ola",
+            "lat": 18.501557,
+            "long": 73.865095
+        },
+        {
+            "type": "cab",
+            "name": "cab-115",
+            "company": "uber",
+            "lat": 18.231754,
+            "long": 73.912004
+        },
+        {
+            "type": "cab",
+            "name": "cab-116",
+            "company": "ola",
+            "lat": 18.454126,
+            "long": 73.83966
+        },
+        {
+            "type": "cab",
+            "name": "cab-117",
+            "company": "ola",
+            "lat": 18.485876,
+            "long": 73.855797
+        },
+        {
+            "type": "cab",
+            "name": "cab-118",
+            "company": "uber",
+            "lat": 18.670275,
+            "long": 73.729551
+        },
+        {
+            "type": "cab",
+            "name": "cab-119",
+            "company": "uber",
+            "lat": 18.523738,
+            "long": 73.616343
+        },
+        {
+            "type": "cab",
+            "name": "cab-120",
+            "company": "ola",
+            "lat": 18.541297,
+            "long": 73.828197
+        },
+        {
+            "type": "cab",
+            "name": "cab-121",
+            "company": "ola",
+            "lat": 18.564328,
+            "long": 73.783537
+        },
+        {
+            "type": "cab",
+            "name": "cab-122",
+            "company": "ola",
+            "lat": 18.519598,
+            "long": 73.847085
+        },
+        {
+            "type": "cab",
+            "name": "cab-123",
+            "company": "ola",
+            "lat": 18.581576,
+            "long": 73.798607
+        },
+        {
+            "type": "cab",
+            "name": "cab-124",
+            "company": "ola",
+            "lat": 18.719275,
+            "long": 73.682984
+        },
+        {
+            "type": "cab",
+            "name": "cab-125",
+            "company": "ola",
+            "lat": 18.529864,
+            "long": 73.874738
+        },
+        {
+            "type": "cab",
+            "name": "cab-126",
+            "company": "ola",
+            "lat": 18.559705,
+            "long": 73.791968
+        },
+        {
+            "type": "cab",
+            "name": "cab-127",
+            "company": "uber",
+            "lat": 18.649476,
+            "long": 73.764868
+        },
+        {
+            "type": "cab",
+            "name": "cab-128",
+            "company": "ola",
+            "lat": 18.593267,
+            "long": 73.761073
+        },
+        {
+            "type": "cab",
+            "name": "cab-129",
+            "company": "uber",
+            "lat": 18.598466,
+            "long": 73.806608
+        },
+        {
+            "type": "cab",
+            "name": "cab-130",
+            "company": "uber",
+            "lat": 18.622844,
+            "long": 73.850648
+        },
+        {
+            "type": "cab",
+            "name": "cab-131",
+            "company": "uber",
+            "lat": 18.650458,
+            "long": 73.88238
+        },
+        {
+            "type": "cab",
+            "name": "cab-132",
+            "company": "uber",
+            "lat": 18.632182,
+            "long": 73.848704
+        },
+        {
+            "type": "cab",
+            "name": "cab-133",
+            "company": "ola",
+            "lat": 18.536324,
+            "long": 73.836805
+        },
+        {
+            "type": "cab",
+            "name": "cab-134",
+            "company": "ola",
+            "lat": 18.592912,
+            "long": 73.706875
+        },
+        {
+            "type": "cab",
+            "name": "cab-135",
+            "company": "uber",
+            "lat": 18.701606,
+            "long": 73.708861
+        },
+        {
+            "type": "cab",
+            "name": "cab-136",
+            "company": "ola",
+            "lat": 18.567318,
+            "long": 73.768319
+        },
+        {
+            "type": "cab",
+            "name": "cab-137",
+            "company": "ola",
+            "lat": 18.45696,
+            "long": 73.835027
+        },
+        {
+            "type": "cab",
+            "name": "cab-138",
+            "company": "uber",
+            "lat": 18.499592,
+            "long": 73.812729
+        },
+        {
+            "type": "cab",
+            "name": "cab-139",
+            "company": "ola",
+            "lat": 18.232905,
+            "long": 73.91237
+        },
+        {
+            "type": "cab",
+            "name": "cab-140",
+            "company": "ola",
+            "lat": 18.540974,
+            "long": 73.826917
+        },
+        {
+            "type": "cab",
+            "name": "cab-141",
+            "company": "uber",
+            "lat": 18.499276,
+            "long": 73.804815
+        },
+        {
+            "type": "cab",
+            "name": "cab-142",
+            "company": "uber",
+            "lat": 18.467826,
+            "long": 73.828421
+        },
+        {
+            "type": "cab",
+            "name": "cab-143",
+            "company": "uber",
+            "lat": 18.183929,
+            "long": 74.161331
+        },
+        {
+            "type": "cab",
+            "name": "cab-144",
+            "company": "uber",
+            "lat": 18.513938,
+            "long": 73.848514
+        },
+        {
+            "type": "cab",
+            "name": "cab-145",
+            "company": "ola",
+            "lat": 18.550361,
+            "long": 73.808697
+        },
+        {
+            "type": "cab",
+            "name": "cab-146",
+            "company": "uber",
+            "lat": 18.61715,
+            "long": 73.802991
+        },
+        {
+            "type": "cab",
+            "name": "cab-147",
+            "company": "uber",
+            "lat": 18.648574,
+            "long": 73.764261
+        },
+        {
+            "type": "cab",
+            "name": "cab-148",
+            "company": "ola",
+            "lat": 18.500309,
+            "long": 73.865079
+        },
+        {
+            "type": "cab",
+            "name": "cab-149",
+            "company": "uber",
+            "lat": 18.48779,
+            "long": 73.952793
+        },
+        {
+            "type": "cab",
+            "name": "cab-150",
+            "company": "uber",
+            "lat": 18.528107,
+            "long": 73.874962
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-151",
+            "company": "uber",
+            "lat": 18.447843,
+            "long": 73.859021
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-152",
+            "company": "ola",
+            "lat": 18.59634,
+            "long": 73.790517
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-153",
+            "company": "ola",
+            "lat": 18.495196,
+            "long": 73.812953
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-154",
+            "company": "ola",
+            "lat": 18.59727,
+            "long": 73.798977
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-155",
+            "company": "uber",
+            "lat": 18.514377,
+            "long": 73.85422
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-156",
+            "company": "ola",
+            "lat": 18.612363,
+            "long": 73.872391
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-157",
+            "company": "ola",
+            "lat": 18.597445,
+            "long": 73.790216
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-158",
+            "company": "ola",
+            "lat": 18.544341,
+            "long": 73.852265
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-159",
+            "company": "ola",
+            "lat": 18.515706,
+            "long": 73.850632
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-160",
+            "company": "ola",
+            "lat": 18.540365,
+            "long": 73.81261
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-161",
+            "company": "uber",
+            "lat": 18.457553,
+            "long": 73.85106
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-162",
+            "company": "ola",
+            "lat": 18.590039,
+            "long": 73.778251
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-163",
+            "company": "uber",
+            "lat": 18.470129,
+            "long": 73.822929
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-164",
+            "company": "ola",
+            "lat": 18.575056,
+            "long": 73.826563
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-165",
+            "company": "uber",
+            "lat": 18.453773,
+            "long": 73.852266
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-166",
+            "company": "ola",
+            "lat": 18.544982,
+            "long": 73.887001
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-167",
+            "company": "uber",
+            "lat": 18.512808,
+            "long": 73.838432
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-168",
+            "company": "uber",
+            "lat": 18.574752,
+            "long": 73.899917
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-169",
+            "company": "uber",
+            "lat": 18.489426,
+            "long": 73.950585
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-170",
+            "company": "uber",
+            "lat": 18.581496,
+            "long": 73.831828
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-171",
+            "company": "uber",
+            "lat": 18.494937,
+            "long": 73.813976
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-172",
+            "company": "ola",
+            "lat": 18.45527,
+            "long": 73.835562
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-173",
+            "company": "uber",
+            "lat": 18.525935,
+            "long": 73.870874
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-174",
+            "company": "uber",
+            "lat": 18.538294,
+            "long": 73.805492
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-175",
+            "company": "ola",
+            "lat": 18.52607,
+            "long": 73.857452
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-176",
+            "company": "uber",
+            "lat": 18.513616,
+            "long": 73.846392
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-177",
+            "company": "ola",
+            "lat": 18.596082,
+            "long": 73.712216
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-178",
+            "company": "uber",
+            "lat": 18.257002,
+            "long": 73.925502
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-179",
+            "company": "ola",
+            "lat": 18.472652,
+            "long": 73.955415
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-180",
+            "company": "uber",
+            "lat": 18.472825,
+            "long": 73.954946
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-181",
+            "company": "ola",
+            "lat": 18.448399,
+            "long": 73.857595
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-182",
+            "company": "ola",
+            "lat": 18.563227,
+            "long": 73.893328
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-183",
+            "company": "uber",
+            "lat": 18.473571,
+            "long": 73.97536
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-184",
+            "company": "ola",
+            "lat": 18.516037,
+            "long": 73.855743
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-185",
+            "company": "ola",
+            "lat": 18.490446,
+            "long": 74.021421
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-186",
+            "company": "uber",
+            "lat": 18.505628,
+            "long": 73.823435
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-187",
+            "company": "ola",
+            "lat": 18.693467,
+            "long": 74.133971
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-188",
+            "company": "uber",
+            "lat": 18.508261,
+            "long": 73.832957
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-189",
+            "company": "uber",
+            "lat": 18.516587,
+            "long": 73.859579
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-190",
+            "company": "uber",
+            "lat": 18.581086,
+            "long": 73.797931
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-191",
+            "company": "uber",
+            "lat": 18.526139,
+            "long": 73.877566
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-192",
+            "company": "ola",
+            "lat": 18.658549,
+            "long": 73.77748
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-193",
+            "company": "ola",
+            "lat": 18.507652,
+            "long": 73.829533
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-194",
+            "company": "uber",
+            "lat": 18.538373,
+            "long": 73.804949
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-195",
+            "company": "ola",
+            "lat": 18.680955,
+            "long": 73.734346
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-196",
+            "company": "ola",
+            "lat": 18.541187,
+            "long": 73.790217
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-197",
+            "company": "uber",
+            "lat": 18.527612,
+            "long": 73.864028
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-198",
+            "company": "uber",
+            "lat": 18.605228,
+            "long": 73.750901
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-199",
+            "company": "uber",
+            "lat": 18.518189,
+            "long": 73.855836
+        },
+        {
+            "type": "rickshaw",
+            "name": "rickshaw-200",
+            "company": "uber",
+            "lat": 18.612992,
+            "long": 73.872061
+        }
+    ]
+}
