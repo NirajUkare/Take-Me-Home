@@ -25,7 +25,7 @@ class _AddRideScreenState extends State<AddRideScreen> {
   String destinationName = "";
   bool _isCreating = false;
 
-  static const String googleApiKey = "AIzaSyCzzyDtUQMFsybFHN7AXe_0fCZvjrILnPE";
+  static const String googleApiKey = "AIzaSyBa-y6Cp42c6eKyHes6hH-uwuQ1MZThhsM";
 
   Future<List<Map<String, dynamic>>> findPlaces(String query) async {
     if (query.isEmpty) return [];

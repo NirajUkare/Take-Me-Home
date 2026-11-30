@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-
 void main() => runApp(const MaterialApp(
     home: ConvoyMapSimulationScreen(), debugShowCheckedModeBanner: false));
-
 
 // -----------------------------------------------------------------------------
 // MODELS
@@ -14,14 +12,12 @@ class Commuter {
   final String timeString;
   final double individualCost;
   final String avatarUrl;
-  final Alignment initialLocation; // Used to scatter them on the map
-  final bool isMatch; // Flags if they belong to the final grouped convoy
-
+  final Alignment initialLocation;
+  final bool isMatch;
 
   Commuter(this.name, this.timeString, this.individualCost, this.avatarUrl,
       this.initialLocation, this.isMatch);
 }
-
 
 // -----------------------------------------------------------------------------
 // SCREEN 1: THE MAP RADAR SIMULATION
@@ -29,134 +25,64 @@ class Commuter {
 class ConvoyMapSimulationScreen extends StatefulWidget {
   const ConvoyMapSimulationScreen({super.key});
 
-
   @override
   State<ConvoyMapSimulationScreen> createState() =>
       _ConvoyMapSimulationScreenState();
 }
-
 
 class _ConvoyMapSimulationScreenState extends State<ConvoyMapSimulationScreen> {
   int daysAnalysed = 0;
   Timer? dayTimer;
   bool patternDetected = false;
 
-
-  // 10 Scattered Commuters on the map
   final List<Commuter> allCommuters = [
-    // --- GROUP 1: The 4 Perfect Matches (Same location, around 8:30 AM) ---
-    // isMatch = true -> These will snap to the center
-    Commuter(
-        "Rahul",
-        "8:25 AM",
-        55,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.6, -0.4),
-        true),
-    Commuter(
-        "Priya",
-        "8:30 AM",
-        60,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.3, -0.7),
-        true),
-    Commuter(
-        "Amit",
-        "8:25 AM",
-        58,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.8, -0.2),
-        true),
-    Commuter(
-        "Sneha",
-        "8:35 AM",
-        50,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.4, -0.1),
-        true),
-
-
-    // --- GROUP 2: The 2 Latecomers (Same location, but leaving at 10:00 AM) ---
-    // Notice their alignment is close to Group 1, but isMatch = false because of time
-    Commuter(
-        "Vikram",
-        "10:15 AM",
-        65,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.5, -0.5),
-        false),
-    Commuter(
-        "Neha",
-        "10:30 AM",
-        60,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(-0.7, -0.3),
-        false),
-
-
-    // --- GROUP 3: The 4 Randoms (Different locations, random times) ---
-    // isMatch = false -> These will fade out
-    Commuter(
-        "Rohan",
-        "7:10 AM",
-        120,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(0.6, 0.5),
-        false),
-    Commuter(
-        "Kavita",
-        "9:45 AM",
-        45,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(0.8, -0.6),
-        false),
-    Commuter(
-        "Arjun",
-        "6:30 AM",
-        40,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(0.7, -0.1),
-        false),
-    Commuter(
-        "Pooja",
-        "8:15 AM",
-        90,
-        "https://static.vecteezy.com/system/resources/previews/037/336/395/original/user-profile-flat-illustration-avatar-person-icon-gender-neutral-silhouette-profile-picture-free-vector.jpg",
-        const Alignment(0.1, 0.8),
-        false),
+    Commuter("Rahul", "8:25 AM", 55, "https://i.pravatar.cc/150?u=rahul",
+        const Alignment(-0.6, -0.4), true),
+    Commuter("Priya", "8:30 AM", 60, "https://i.pravatar.cc/150?u=priya",
+        const Alignment(-0.3, -0.7), true),
+    Commuter("Amit", "8:25 AM", 58, "https://i.pravatar.cc/150?u=amit",
+        const Alignment(-0.8, -0.2), true),
+    Commuter("Sneha", "8:35 AM", 50, "https://i.pravatar.cc/150?u=sneha",
+        const Alignment(-0.4, -0.1), true),
+    Commuter("Vikram", "10:15 AM", 65, "https://i.pravatar.cc/150?u=vikram",
+        const Alignment(-0.5, -0.5), false),
+    Commuter("Neha", "10:30 AM", 60, "https://i.pravatar.cc/150?u=neha",
+        const Alignment(-0.7, -0.3), false),
+    Commuter("Rohan", "7:10 AM", 120, "https://i.pravatar.cc/150?u=rohan",
+        const Alignment(0.6, 0.5), false),
+    Commuter("Kavita", "9:45 AM", 45, "https://i.pravatar.cc/150?u=kavita",
+        const Alignment(0.8, -0.6), false),
+    Commuter("Arjun", "6:30 AM", 40, "https://i.pravatar.cc/150?u=arjun",
+        const Alignment(0.7, -0.1), false),
+    Commuter("Pooja", "8:15 AM", 90, "https://i.pravatar.cc/150?u=pooja",
+        const Alignment(0.1, 0.8), false),
   ];
-
 
   @override
   void initState() {
     super.initState();
-    // Simulate the AI learning over 14 days
-    dayTimer = Timer.periodic(const Duration(milliseconds: 300), (timer) {
-      setState(() => daysAnalysed++);
-
+    dayTimer = Timer.periodic(const Duration(milliseconds: 250), (timer) {
+      if (mounted) setState(() => daysAnalysed++);
 
       if (daysAnalysed == 14) {
         timer.cancel();
-        setState(() => patternDetected = true);
+        if (mounted) setState(() => patternDetected = true);
 
-
-        // Filter out only the matched people dynamically
         final matchedConvoy = allCommuters.where((c) => c.isMatch).toList();
 
-
-        // Wait for the clustering animation to finish (2 seconds), then navigate
         Future.delayed(const Duration(seconds: 2), () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ConvoyAlertScreen(commuters: matchedConvoy),
-            ),
-          );
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ConvoyAlertScreen(commuters: matchedConvoy),
+              ),
+            );
+          }
         });
       }
     });
   }
-
 
   @override
   void dispose() {
@@ -164,152 +90,159 @@ class _ConvoyMapSimulationScreenState extends State<ConvoyMapSimulationScreen> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
+    // Using Sky Blue theme color
+    const Color themeSkyBlue = Color(0xFF00BFFF);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFE8EAF6),
+      backgroundColor: const Color(0xFFF0F4F8),
       appBar: AppBar(
-        title: const Text("Live Area Scanning",
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text("Routine Discovery",
+            style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
-        elevation: 1,
+        elevation: 0,
       ),
       body: Stack(
         children: [
-          // Simulated Map Background Overlay (Fake Roads/Grid)
           Positioned.fill(
             child: Opacity(
-              opacity: 0.1,
+              opacity: 0.05,
               child: Image.network(
-                "https://www.transparenttextures.com/patterns/cubes.png",
+                "https://www.transparenttextures.com/patterns/carbon-fibre.png",
                 repeat: ImageRepeat.repeat,
               ),
             ),
           ),
-
-
-          // Central Society Hub (Hidden until pattern is found)
           AnimatedOpacity(
             opacity: patternDetected ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 500),
+            duration: const Duration(milliseconds: 600),
             child: Align(
               alignment: Alignment.center,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0.2),
+                        color: themeSkyBlue.withOpacity(0.15),
                         shape: BoxShape.circle),
-                    child: const Icon(Icons.location_city,
-                        size: 50, color: Colors.blue),
+                    child: const Icon(Icons.location_on,
+                        size: 45, color: themeSkyBlue),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   const Text("Blue Ridge Gate 1",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Colors.black87)),
                 ],
               ),
             ),
           ),
-
-
-          // The Commuters (Markers)
           ...allCommuters.map((user) {
             final targetAlignment = (patternDetected && user.isMatch)
-                ? const Alignment(0, 0) // Snaps to the center hub
+                ? const Alignment(0, 0)
                 : user.initialLocation;
 
-
-            // Fade out the non-matches
             final targetOpacity =
-                (patternDetected && !user.isMatch) ? 0.2 : 1.0;
-
+                (patternDetected && !user.isMatch) ? 0.0 : 1.0;
 
             return AnimatedAlign(
-              duration: const Duration(seconds: 1),
-              curve: Curves.easeInOutBack,
+              duration: const Duration(milliseconds: 1200),
+              curve: Curves.elasticOut,
               alignment: targetAlignment,
               child: AnimatedOpacity(
-                duration: const Duration(seconds: 1),
+                duration: const Duration(milliseconds: 800),
                 opacity: targetOpacity,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
+                      padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: user.isMatch ? Colors.green : Colors.grey,
-                            width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 4,
-                              offset: const Offset(0, 2))
-                        ],
+                            color: user.isMatch ? themeSkyBlue : Colors.grey,
+                            width: 2.5),
                       ),
                       child: CircleAvatar(
-                          radius: 18,
+                          radius: 20,
+                          backgroundColor: Colors.white,
                           backgroundImage: NetworkImage(user.avatarUrl)),
                     ),
                     if (!patternDetected)
                       Container(
                         margin: const EdgeInsets.only(top: 4),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 2),
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.8),
-                            borderRadius: BorderRadius.circular(4)),
+                            color: Colors.white.withOpacity(0.9),
+                            borderRadius: BorderRadius.circular(6),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black12, blurRadius: 2)
+                            ]),
                         child: Text(user.timeString,
                             style: const TextStyle(
-                                fontSize: 10, fontWeight: FontWeight.bold)),
+                                fontSize: 9, fontWeight: FontWeight.w900)),
                       )
                   ],
                 ),
               ),
             );
           }).toList(),
-
-
-          // HUD Overlay for AI Status
           Positioned(
-            top: 20,
-            left: 20,
-            right: 20,
+            bottom: 40,
+            left: 25,
+            right: 25,
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(12)),
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                        color: themeSkyBlue.withOpacity(0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10))
+                  ]),
               child: Row(
                 children: [
-                  Icon(patternDetected ? Icons.check_circle : Icons.radar,
-                      color:
-                          patternDetected ? Colors.green : Colors.blueAccent),
-                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      value: daysAnalysed / 14,
+                      strokeWidth: 3,
+                      color: themeSkyBlue,
+                      backgroundColor: Colors.white10,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           patternDetected
-                              ? "Micro-Convoy Identified!"
-                              : "Scanning daily routines...",
+                              ? "CLUSTER FOUND"
+                              : "ANALYZING PATTERNS",
                           style: const TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                              letterSpacing: 1.2),
                         ),
-                        Text("Days Tracked: $daysAnalysed / 14",
+                        Text("Day $daysAnalysed of 14 Historical Data",
                             style: TextStyle(
-                                color: Colors.grey.shade400, fontSize: 13)),
+                                color: Colors.grey.shade500, fontSize: 13)),
                       ],
                     ),
                   ),
+                  if (patternDetected)
+                    const Icon(Icons.auto_awesome, color: themeSkyBlue)
                 ],
               ),
             ),
@@ -320,180 +253,143 @@ class _ConvoyMapSimulationScreenState extends State<ConvoyMapSimulationScreen> {
   }
 }
 
-
 // -----------------------------------------------------------------------------
 // SCREEN 2: DYNAMIC ALERT SCREEN
 // -----------------------------------------------------------------------------
 class ConvoyAlertScreen extends StatelessWidget {
   final List<Commuter> commuters;
-
-
   const ConvoyAlertScreen({super.key, required this.commuters});
-
 
   @override
   Widget build(BuildContext context) {
-    const String society = "Blue Ridge Society";
-    const String metro = "Hinjewadi Phase 1 Metro";
-    const String convoyTime = "8:30 AM";
-
-
+    const Color themeSkyBlue = Color(0xFF00BFFF);
     int totalPeople = commuters.length;
-    double sharedAutoCost = 70.0;
+    double sharedAutoCost = 80.0;
     double costPerPerson = sharedAutoCost / totalPeople;
-
-
-    double mySavings = commuters[0].individualCost - costPerPerson;
-    double carbonSaved = totalPeople * 0.4;
-
+    double mySavings = 60.0 - costPerPerson;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text("Smart Convoy Match",
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
         elevation: 0,
+        backgroundColor: Colors.white,
+        title: const Text("Convoy Identified",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                      colors: [Colors.indigo.shade800, Colors.indigo.shade500]),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.indigo.withOpacity(0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5))
-                  ],
+                  gradient: const LinearGradient(
+                    colors: [themeSkyBlue, Color(0xFF0096FF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(28),
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.people_alt, size: 50, color: Colors.white),
-                    const SizedBox(height: 10),
-                    Text(
-                      "$totalPeople Neighbours matched!",
-                      style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white),
-                    ),
-                    const SizedBox(height: 10),
+                    const Text("ESTIMATED SAVINGS",
+                        style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1)),
+                    const SizedBox(height: 8),
+                    Text("₹${mySavings.toStringAsFixed(0)} Saved",
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 20),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                          horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(20)),
-                      child: Text("$society ➔ $metro @ $convoyTime",
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold)),
+                          color: Colors.black26,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: const Text("8:30 AM • Blue Ridge Gate 1",
+                          style: TextStyle(color: Colors.white, fontSize: 13)),
                     )
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                      child: _buildStatCard(
-                          "Your New Fare",
-                          "₹${costPerPerson.toStringAsFixed(0)}",
-                          Icons.account_balance_wallet,
-                          Colors.green)),
-                  const SizedBox(width: 16),
-                  Expanded(
-                      child: _buildStatCard(
-                          "You Save",
-                          "₹${mySavings.toStringAsFixed(0)}",
-                          Icons.trending_down,
-                          Colors.blue)),
-                ],
-              ),
+              const SizedBox(height: 32),
+              const Text("The Convoy Crew",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(12)),
-                child: Row(
-                  children: [
-                    Icon(Icons.eco, color: Colors.green.shade700),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        "Joining this convoy saves ${carbonSaved.toStringAsFixed(1)} kg of CO₂ today!",
-                        style: TextStyle(
-                            color: Colors.green.shade800,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-              const Text("Your Convoy Crew",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 10),
+              // Horizontal list of crew
               SizedBox(
-                height: 80,
+                height: 100,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: commuters.length,
                   itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 16),
+                    return Container(
+                      margin: const EdgeInsets.only(right: 20),
                       child: Column(
                         children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: Colors.indigo, width: 2),
-                            ),
-                            child: CircleAvatar(
-                                radius: 24,
-                                backgroundImage:
-                                    NetworkImage(commuters[index].avatarUrl)),
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundImage:
+                                NetworkImage(commuters[index].avatarUrl),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           Text(commuters[index].name,
                               style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.bold)),
+                                  fontWeight: FontWeight.bold, fontSize: 12)),
                         ],
                       ),
                     );
                   },
                 ),
               ),
+              const SizedBox(height: 32),
+              _priceRow("Individual Auto", "₹60", Colors.grey),
+              const SizedBox(height: 12),
+              _priceRow("Convoy Share", "₹${costPerPerson.toStringAsFixed(0)}",
+                  themeSkyBlue,
+                  isBold: true),
+              const Divider(height: 40),
+              Row(
+                children: [
+                  const Icon(Icons.eco, color: Colors.green),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                        "This trip reduces 1.2kg of CO2 emissions from Hinjewadi traffic.",
+                        style: TextStyle(color: Colors.green, fontSize: 13)),
+                  )
+                ],
+              ),
               const SizedBox(height: 40),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+              SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)),
+                  ),
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ConvoyJoinSuccess()));
+                  },
+                  child: const Text("Confirm & Match",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold)),
                 ),
-                onPressed: () {
-                  Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const ConvoyJoinSuccess()));
-                },
-                child: Text("Accept & Pay ₹${costPerPerson.toStringAsFixed(0)}",
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
               )
             ],
           ),
@@ -502,114 +398,50 @@ class ConvoyAlertScreen extends StatelessWidget {
     );
   }
 
-
-  Widget _buildStatCard(
-      String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4))
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(height: 10),
-          Text(title,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-          const SizedBox(height: 4),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        ],
-      ),
+  Widget _priceRow(String label, String price, Color color,
+      {bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: TextStyle(
+                color: Colors.black87,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+        Text(price,
+            style: TextStyle(
+                color: color,
+                fontSize: isBold ? 20 : 16,
+                fontWeight: isBold ? FontWeight.w900 : FontWeight.bold)),
+      ],
     );
   }
 }
 
-
-// -----------------------------------------------------------------------------
-// SCREEN 3: SUCCESS SCREEN
-// -----------------------------------------------------------------------------
 class ConvoyJoinSuccess extends StatelessWidget {
   const ConvoyJoinSuccess({super.key});
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.green.shade50,
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(30),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: Colors.green.shade100),
-                child: const Icon(Icons.check_circle,
-                    size: 80, color: Colors.green),
-              ),
-              const SizedBox(height: 30),
-              const Text("You're in the Convoy! 🎉",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.black87)),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16)),
-                child: Column(
-                  children: [
-                    const Text("Meet your auto at",
-                        style: TextStyle(color: Colors.grey)),
-                    const SizedBox(height: 4),
-                    const Text("Blue Ridge Gate 1",
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    const Divider(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text("Departure Time",
-                            style: TextStyle(color: Colors.grey)),
-                        Text("8:30 AM Sharp",
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.redAccent)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 40),
-              TextButton(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.check_circle, color: Color(0xFF00BFFF), size: 100),
+            const SizedBox(height: 24),
+            const Text("Convoy Confirmed!",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text("Meet your crew at 8:25 AM tomorrow.",
+                style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 40),
+            TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text("Back to Home",
-                    style: TextStyle(fontSize: 16, color: Colors.black)),
-              )
-            ],
-          ),
+                child: const Text("Dismiss",
+                    style: TextStyle(color: Colors.black)))
+          ],
         ),
       ),
     );
   }
 }
-
-
-
-
-
