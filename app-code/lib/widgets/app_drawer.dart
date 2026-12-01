@@ -6,6 +6,8 @@ import 'package:lastmile_transport/app_drawers_screens/Group_feature_screen.dart
 import 'package:lastmile_transport/app_drawers_screens/Paid_lift_feature.screen.dart';
 import 'package:lastmile_transport/chatbot/chatbot_screen.dart';
 import 'package:lastmile_transport/convoy/covoy.dart';
+import 'package:lastmile_transport/utlis/enter_bicyles.dart';
+import 'package:lastmile_transport/utlis/enter_data.dart';
 
 // import 'package:manymore/data/insert_locations.dart';
 // import 'package:manymore/data/insert_riders.dart';
@@ -155,6 +157,19 @@ class AppDrawer extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                     builder: (_) => const RoleSelectionScreen()),
+              );
+            },
+          ),
+           _drawerItem(
+            context,
+            Icons.pedal_bike_rounded,
+            "Enter Hubs into db",
+            () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const SeedBicyclesScreen()),
               );
             },
           ),

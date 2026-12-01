@@ -12,6 +12,9 @@ class RideGroupScreen extends StatefulWidget {
 }
 
 class _RideGroupScreenState extends State<RideGroupScreen> {
+  // Number of members needed before booking starts
+  static const int requiredMembers = 3;
+
   final dbRef = FirebaseDatabase.instance.ref();
 
   bool showPaymentButton = false;
@@ -22,14 +25,16 @@ class _RideGroupScreenState extends State<RideGroupScreen> {
     bookingStarted = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) {
-          return AlertDialog(
+          return const AlertDialog(
             content: Column(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 20),
                 Text(
@@ -44,14 +49,65 @@ class _RideGroupScreenState extends State<RideGroupScreen> {
 
       Future.delayed(const Duration(seconds: 3), () {
         if (!mounted) return;
-
         Navigator.of(context, rootNavigator: true).pop();
-
-        setState(() {
-          showPaymentButton = true;
-        });
+        setState(() => showPaymentButton = true);
       });
     });
+  }
+
+  // Reads name and gender for one UID from the users node
+  Map<String, dynamic> _profileOf(dynamic users, String uid) {
+    if (users is Map && users[uid] is Map) {
+      return Map<String, dynamic>.from(users[uid] as Map);
+    }
+    return {};
+  }
+
+  // One row showing a person's name and gender
+  Widget _personCard({
+    required Color primary,
+    required IconData icon,
+    required String name,
+    required String gender,
+    Widget? trailing,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: primary.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: primary,
+            child: Icon(icon, color: Colors.white),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "Gender: $gender",
+                  style: const TextStyle(color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
   }
 
   @override
@@ -71,153 +127,115 @@ class _RideGroupScreenState extends State<RideGroupScreen> {
       body: Column(
         children: [
           Expanded(
-            child: StreamBuilder(
-              stream: dbRef
-                  .child("rideGroups/${widget.groupId}/members")
-                  .onValue,
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
+            child: StreamBuilder<DatabaseEvent>(
+              stream: dbRef.child("rideGroups/${widget.groupId}/members").onValue,
+              builder: (context, memberSnap) {
+                if (!memberSnap.hasData) {
                   return Center(
                     child: CircularProgressIndicator(color: primary),
                   );
                 }
 
-                final data = snapshot.data!.snapshot.value as Map?;
+                final rawMembers = memberSnap.data!.snapshot.value;
+                final members = rawMembers is Map
+                    ? rawMembers.keys.map((k) => k.toString()).toList()
+                    : <String>[];
 
-                if (data == null) {
-                  return const Center(child: Text("No members"));
-                }
-
-                final members = data.keys.toList();
-
-                if (members.length == 3 && !bookingStarted) {
+                if (members.length >= requiredMembers && !bookingStarted) {
                   startBookingFlow();
                 }
 
-                return ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    const Text(
-                      "Group Members",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
+                // Second stream: all users, used for names, genders and nearby list
+                return StreamBuilder<DatabaseEvent>(
+                  stream: dbRef.child("users").onValue,
+                  builder: (context, usersSnap) {
+                    final users = usersSnap.data?.snapshot.value;
 
-                    ...members.map((member) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: primary.withOpacity(0.2),
+                    final memberCards = members.map((uid) {
+                      final profile = _profileOf(users, uid);
+                      return _personCard(
+                        primary: primary,
+                        icon: Icons.person,
+                        name: (profile["name"] ?? "Unknown").toString(),
+                        gender: (profile["gender"] ?? "-").toString(),
+                      );
+                    }).toList();
+
+                    final nearbyCards = <Widget>[];
+                    if (users is Map) {
+                      users.forEach((key, value) {
+                        final uid = key.toString();
+
+                        // Skip existing members and inactive users
+                        if (members.contains(uid)) return;
+                        if (value is! Map || value["isActive"] != true) return;
+
+                        final profile = Map<String, dynamic>.from(value);
+
+                        nearbyCards.add(
+                          _personCard(
+                            primary: primary,
+                            icon: Icons.person_add,
+                            name: (profile["name"] ?? "Unknown").toString(),
+                            gender: (profile["gender"] ?? "-").toString(),
+                            trailing: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primary,
+                              ),
+                              onPressed: () {
+                                dbRef
+                                    .child(
+                                      "rideGroups/${widget.groupId}/members/$uid",
+                                    )
+                                    .set(true);
+                              },
+                              child: const Text(
+                                "Add",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        );
+                      });
+                    }
+
+                    return ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        const Text(
+                          "Group Members",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: primary,
-                              child: const Icon(
-                                Icons.person,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "User: $member",
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 15),
+
+                        if (members.isEmpty)
+                          const Text("No members")
+                        else
+                          ...memberCards,
+
+                        const SizedBox(height: 20),
+                        Divider(color: primary.withOpacity(0.3)),
+                        const SizedBox(height: 20),
+
+                        const Text(
+                          "Nearby Users",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      );
-                    }).toList(),
+                        const SizedBox(height: 15),
 
-                    const SizedBox(height: 20),
-                    Divider(color: primary.withOpacity(0.3)),
-                    const SizedBox(height: 20),
-
-                    const Text(
-                      "Nearby Users",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    StreamBuilder(
-                      stream: dbRef.child("users").onValue,
-                      builder: (context, snapshot2) {
-                        if (!snapshot2.hasData) {
-                          return const SizedBox();
-                        }
-
-                        final usersData =
-                            snapshot2.data!.snapshot.value as Map?;
-
-                        if (usersData == null) {
-                          return const SizedBox();
-                        }
-
-                        return Column(
-                          children: usersData.entries.map((entry) {
-                            final userId = entry.key;
-
-                            if (members.contains(userId)) {
-                              return const SizedBox();
-                            }
-
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: primary.withOpacity(0.2),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    backgroundColor: primary,
-                                    child: const Icon(
-                                      Icons.person_add,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: Text("User: $userId")),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: primary,
-                                    ),
-                                    onPressed: () {
-                                      dbRef
-                                          .child(
-                                              "rideGroups/${widget.groupId}/members/$userId")
-                                          .set(true);
-                                    },
-                                    child: const Text(
-                                      "Add",
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        );
-                      },
-                    ),
-                  ],
+                        if (nearbyCards.isEmpty)
+                          const Text("No other active users nearby")
+                        else
+                          ...nearbyCards,
+                      ],
+                    );
+                  },
                 );
               },
             ),
@@ -239,7 +257,7 @@ class _RideGroupScreenState extends State<RideGroupScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        const PaymentScreen(),
+                        PaymentScreen(groupId: widget.groupId),
                   ),
                 );
               },

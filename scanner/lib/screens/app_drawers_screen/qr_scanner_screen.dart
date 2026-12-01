@@ -1,4 +1,6 @@
+
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:manymore/screens/app_drawers_screen/QrThings/ride_success_screen.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -23,105 +25,105 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   @override
   void initState() {
     super.initState();
+
     controller = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates,
       facing: CameraFacing.back,
     );
   }
-
   Future<void> verifyBooking(String data) async {
     try {
       if (data.trim() == "offline") {
         if (!mounted) return;
-
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => const RideSuccessScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const RideSuccessScreen()),
         );
         return;
       }
 
       final decoded = jsonDecode(data);
-
-      final bookingId = decoded["bookingId"];
-      final sourceHubQR = decoded["sourceHub"];
-      final destHubQR = decoded["destinationHub"];
-      final bicycleIdQR = decoded["bicycleId"];
-
-      DatabaseReference hubToHubRef =
-          rootRef.child("hub_to_hub").child(bookingId);
-
-      DatabaseReference rentalRef =
-          rootRef.child("rental").child(bookingId);
-
-      DataSnapshot snapshot = await hubToHubRef.get();
-
-      bool isHubToHub = true;
-
-      if (!snapshot.exists) {
-        snapshot = await rentalRef.get();
-        isHubToHub = false;
-
-        if (!snapshot.exists) {
-          showWrongCode();
-          return;
-        }
-      }
-
-      final bookingData =
-          Map<String, dynamic>.from(snapshot.value as Map);
-
-      if (bookingData["bookingStatus"] != "booked" ||
-          bookingData["sourceHub"] != sourceHubQR ||
-          bookingData["destinationHub"] != destHubQR ||
-          bookingData["bicycleId"] != bicycleIdQR) {
+      if (decoded is! Map) {
         showWrongCode();
         return;
       }
 
-      if (isHubToHub) {
-        await hubToHubRef.update({"bookingStatus": "alloted"});
-      } else {
-        await rentalRef.update({"bookingStatus": "alloted"});
+      final bookingId = decoded["bookingId"]?.toString();
+      final bookingType = decoded["bookingType"]?.toString();
+
+      if (bookingId == null ||
+          bookingId.isEmpty ||
+          (bookingType != "hub_to_hub" && bookingType != "rental")) {
+        showWrongCode();
+        return;
       }
 
- await FirebaseDatabase.instance
-    .ref()
-    .child("QRcode")
-    .child(bookingId.toString())
-    .set({
-  "verified": true,
-});
+      // The main app stores each type in its own folder
+      final DatabaseReference bookingRef =
+          FirebaseDatabase.instance.ref("bookings/$bookingType/$bookingId");
 
-Future.delayed(const Duration(seconds: 10), () async {
-  await FirebaseDatabase.instance
-      .ref()
-      .child("QRcode")
-      .child(bookingId.toString())
-      .update({
-    "verified": false,
-  });
-});
+      final DataSnapshot snapshot = await bookingRef.get();
+
+      if (!snapshot.exists || snapshot.value is! Map) {
+        showWrongCode();
+        return;
+      }
+
+      final bookingData = Map<dynamic, dynamic>.from(snapshot.value as Map);
+
+      // Compare only fields that don't change after the QR is made.
+      // createdAt is left out because the QR doesn't contain it.
+      final bool sameTrip = bookingType == "rental"
+          ? decoded["submissionHub"] == bookingData["submissionHub"]
+          : decoded["destinationHub"] == bookingData["destinationHub"];
+
+      final bool isValid =
+          decoded["bookingId"] == bookingData["bookingId"] &&
+          decoded["sourceHub"] == bookingData["sourceHub"] &&
+          decoded["sourceLocality"] == bookingData["sourceLocality"] &&
+          decoded["bicycleId"] == bookingData["bicycleId"] &&
+          decoded["userPhone"] == bookingData["userPhone"] &&
+          (decoded["price"] as num?) == (bookingData["price"] as num?) &&
+          sameTrip;
+
+      if (!isValid || bookingData["bookingStatus"] != "booked") {
+        showWrongCode();
+        return;
+      }
+
+      // Main app listens for this and starts the ride
+      await bookingRef.update({"bookingStatus": "alloted"});
+
+      await FirebaseDatabase.instance
+          .ref("QRcode/$bookingId")
+          .set({"verified": true});
+
+      Future.delayed(const Duration(seconds: 10), () async {
+        await FirebaseDatabase.instance
+            .ref("QRcode/$bookingId")
+            .update({"verified": false});
+      });
 
       if (!mounted) return;
-
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const RideSuccessScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const RideSuccessScreen()),
       );
     } catch (e) {
+      debugPrint("QR Verification Error: $e");
       showWrongCode();
     }
   }
 
   void showWrongCode() {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Wrong QR Code")),
+      const SnackBar(
+        content: Text("Wrong QR Code"),
+      ),
     );
+
     Navigator.pop(context);
   }
 
@@ -134,7 +136,7 @@ Future.delayed(const Duration(seconds: 10), () async {
       scannedData = data;
     });
 
-    controller.stop();
+    await controller.stop();
 
     await verifyBooking(data);
   }
@@ -164,6 +166,7 @@ Future.delayed(const Duration(seconds: 10), () async {
               }
             },
           ),
+
           Center(
             child: Container(
               width: 250,

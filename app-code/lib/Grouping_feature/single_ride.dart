@@ -1,10 +1,114 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:lastmile_transport/Grouping_feature/vehicle_recommendation_screen.dart';
 import '../../firebase_options.dart';
 import '../utlis/meter_price.dart';
+
+// ============================================================
+// PLACE MODEL + FIRESTORE LOCATION SEARCH
+// ============================================================
+
+class OrsPlace {
+  final String id;
+  final String name;
+  final String label;
+  final double lat;
+  final double lon;
+
+  const OrsPlace({
+    required this.id,
+    required this.name,
+    required this.label,
+    required this.lat,
+    required this.lon,
+  });
+}
+
+class OrsGeocodingService {
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Cache the Locations collection so it is downloaded only once per app run.
+  static Future<List<OrsPlace>>? _locationsFuture;
+
+  static Future<List<OrsPlace>> _loadLocations() {
+    _locationsFuture ??= _fetchLocations();
+    return _locationsFuture!;
+  }
+
+  static Future<List<OrsPlace>> _fetchLocations() async {
+    final snapshot = await _firestore.collection('Locations').get();
+
+    final places = <OrsPlace>[];
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+
+      final name = (data['name'] ?? '').toString().trim();
+      final latValue = data['lat'];
+      final lonValue = data['long'] ?? data['lon'];
+
+      if (name.isEmpty || latValue is! num || lonValue is! num) {
+        continue;
+      }
+
+      final type = (data['type'] ?? '').toString().trim();
+
+      places.add(
+        OrsPlace(
+          id: doc.id,
+          name: name,
+          label: type.isEmpty ? name : type.replaceAll('_', ' '),
+          lat: latValue.toDouble(),
+          lon: lonValue.toDouble(),
+        ),
+      );
+    }
+
+    return places;
+  }
+
+  /// Case-insensitive spelling search against the Firestore Locations data.
+  /// Prefix matches are shown before partial-name matches.
+  static Future<List<OrsPlace>> search(String text) async {
+    final query = text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (query.length < 3) return [];
+
+    final locations = await _loadLocations();
+
+    final matches = locations.where((place) {
+      return place.name.toLowerCase().contains(query);
+    }).toList();
+
+    matches.sort((a, b) {
+      final aName = a.name.toLowerCase();
+      final bName = b.name.toLowerCase();
+
+      final aStartsWith = aName.startsWith(query);
+      final bStartsWith = bName.startsWith(query);
+
+      if (aStartsWith != bStartsWith) {
+        return aStartsWith ? -1 : 1;
+      }
+
+      return aName.compareTo(bName);
+    });
+
+    return matches.take(10).toList();
+  }
+
+  /// Call this if locations are added/updated and you want to reload the cache.
+  static void clearCache() {
+    _locationsFuture = null;
+  }
+}
+
+// ============================================================
+// MAIN
+// ============================================================
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +122,10 @@ void main() async {
   ));
 }
 
+// ============================================================
+// LOCATION SELECTION
+// ============================================================
+
 class LocationSelectionScreen extends StatefulWidget {
   const LocationSelectionScreen({super.key});
 
@@ -27,18 +135,125 @@ class LocationSelectionScreen extends StatefulWidget {
 }
 
 class _LocationSelectionScreenState extends State<LocationSelectionScreen> {
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
-
   final TextEditingController pickupController = TextEditingController();
   final TextEditingController dropController = TextEditingController();
 
   String activeField = "pickup";
 
-  double? pickupLat;
-  double? pickupLong;
-  // 🔥 CHANGE 1: Added drop coordinates variables
-  double? dropLat;
-  double? dropLong;
+  OrsPlace? pickup;
+  OrsPlace? drop;
+
+  List<OrsPlace> results = [];
+  bool isSearching = false;
+  String? searchError;
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    pickupController.dispose();
+    dropController.dispose();
+    super.dispose();
+  }
+
+  TextEditingController get _activeController =>
+      activeField == "pickup" ? pickupController : dropController;
+
+  void _onTextChanged(String field, String value) {
+    setState(() {
+      activeField = field;
+      // Typing again means the old selection is no longer valid
+      if (field == "pickup") {
+        pickup = null;
+      } else {
+        drop = null;
+      }
+    });
+
+    // Wait for the user to stop typing before searching
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () => _search(value));
+  }
+
+  Future<void> _search(String text) async {
+    if (text.trim().length < 3) {
+      setState(() {
+        results = [];
+        searchError = null;
+        isSearching = false;
+      });
+      return;
+    }
+
+    setState(() {
+      isSearching = true;
+      searchError = null;
+    });
+
+    try {
+      final found = await OrsGeocodingService.search(text);
+
+      // Ignore late responses if the text has changed since this request
+      if (!mounted || text != _activeController.text) return;
+
+      setState(() {
+        results = found;
+        isSearching = false;
+      });
+    } catch (e) {
+      debugPrint("Location search error: $e");
+      if (!mounted) return;
+      setState(() {
+        results = [];
+        isSearching = false;
+        searchError = "Search failed: $e";
+      });
+    }
+  }
+
+  void _selectPlace(OrsPlace place) {
+    setState(() {
+      if (activeField == "pickup") {
+        pickupController.text = place.name;
+        pickup = place;
+      } else {
+        dropController.text = place.name;
+        drop = place;
+      }
+      results = [];
+    });
+  }
+
+  Widget _buildResults() {
+    if (isSearching) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (searchError != null) {
+      return Center(child: Text(searchError!));
+    }
+
+    if (_activeController.text.trim().length < 3) {
+      return const Center(child: Text("Type at least 3 letters to search"));
+    }
+
+    if (results.isEmpty) {
+      return const Center(child: Text("No matching locations"));
+    }
+
+    return ListView.builder(
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final place = results[index];
+        return ListTile(
+          leading: const Icon(Icons.location_on),
+          title: Text(place.name),
+          subtitle: Text(place.label),
+          onTap: () => _selectPlace(place),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,12 +271,8 @@ class _LocationSelectionScreenState extends State<LocationSelectionScreen> {
                     hintText: "Enter Pickup Location",
                     prefixIcon: Icon(Icons.my_location, color: Colors.green),
                   ),
-                  onTap: () {
-                    activeField = "pickup";
-                  },
-                  onChanged: (value) {
-                    setState(() {});
-                  },
+                  onTap: () => setState(() => activeField = "pickup"),
+                  onChanged: (value) => _onTextChanged("pickup", value),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -70,69 +281,14 @@ class _LocationSelectionScreenState extends State<LocationSelectionScreen> {
                     hintText: "Enter Destination",
                     prefixIcon: Icon(Icons.location_on, color: Colors.red),
                   ),
-                  onTap: () {
-                    activeField = "drop";
-                  },
-                  onChanged: (value) {
-                    setState(() {});
-                  },
+                  onTap: () => setState(() => activeField = "drop"),
+                  onChanged: (value) => _onTextChanged("drop", value),
                 ),
               ],
             ),
           ),
           const Divider(),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: firestore.collection('Locations').snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final docs = snapshot.data!.docs;
-
-                String searchText = activeField == "pickup"
-                    ? pickupController.text.toLowerCase()
-                    : dropController.text.toLowerCase();
-
-                final filteredDocs = docs.where((doc) {
-                  final name = doc['name'].toString().toLowerCase();
-                  return name.contains(searchText);
-                }).toList();
-
-                if (filteredDocs.isEmpty) {
-                  return const Center(child: Text("No matching locations"));
-                }
-
-                return ListView.builder(
-                  itemCount: filteredDocs.length,
-                  itemBuilder: (context, index) {
-                    final data =
-                        filteredDocs[index].data() as Map<String, dynamic>;
-
-                    return ListTile(
-                      leading: const Icon(Icons.location_on),
-                      title: Text(data['name']),
-                      subtitle: Text(data['type']),
-                      onTap: () {
-                        // 🔥 CHANGE 2: Save the drop coordinates when tapped
-                        if (activeField == "pickup") {
-                          pickupController.text = data['name'];
-                          pickupLat = data['lat'];
-                          pickupLong = data['long'];
-                        } else {
-                          dropController.text = data['name'];
-                          dropLat = data['lat'];
-                          dropLong = data['long'];
-                        }
-                        setState(() {});
-                      },
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+          Expanded(child: _buildResults()),
           Padding(
             padding: const EdgeInsets.all(12),
             child: ElevatedButton(
@@ -141,22 +297,25 @@ class _LocationSelectionScreenState extends State<LocationSelectionScreen> {
                 minimumSize: const Size(double.infinity, 50),
               ),
               onPressed: () {
-                // 🔥 CHANGE 3: Check that BOTH pickup and drop are selected before moving forward
-                if (pickupLat != null && pickupLong != null && dropLat != null && dropLong != null) {
+                if (pickup != null && drop != null) {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => RidersPage(
-                        pickupLat: pickupLat!,
-                        pickupLong: pickupLong!,
-                        dropLat: dropLat!, // Pass drop coordinates
-                        dropLong: dropLong!, // Pass drop coordinates
+                        pickupLat: pickup!.lat,
+                        pickupLong: pickup!.lon,
+                        dropLat: drop!.lat,
+                        dropLong: drop!.lon,
                       ),
                     ),
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Please select both Pickup and Drop locations!")),
+                    const SnackBar(
+                      content: Text(
+                        "Please select both Pickup and Drop locations!",
+                      ),
+                    ),
                   );
                 }
               },
@@ -165,17 +324,23 @@ class _LocationSelectionScreenState extends State<LocationSelectionScreen> {
                 style: TextStyle(color: Colors.white),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
   }
 }
 
+// ============================================================
+// RIDERS PAGE
+// ============================================================
+
 class RidersPage extends StatelessWidget {
+  // Search radius for nearby riders, in kilometres
+  static const double searchRadiusKm = 2.0;
+
   final double pickupLat;
   final double pickupLong;
-  // 🔥 CHANGE 4: Added drop coordinates to the constructor
   final double dropLat;
   final double dropLong;
 
@@ -193,8 +358,7 @@ class RidersPage extends StatelessWidget {
     double dLat = (lat2 - lat1) * (pi / 180);
     double dLon = (lon2 - lon1) * (pi / 180);
 
-    double a =
-        sin(dLat / 2) * sin(dLat / 2) +
+    double a = sin(dLat / 2) * sin(dLat / 2) +
         cos(lat1 * (pi / 180)) *
             cos(lat2 * (pi / 180)) *
             sin(dLon / 2) *
@@ -204,14 +368,12 @@ class RidersPage extends StatelessWidget {
     return earthRadius * c;
   }
 
-  // 🔥 PLATFORM PRICING FIX: Updated formula to be cheaper than meter rates
   int calculatePlatformPrice(double distanceKm, String type) {
     if (type == "rickshaw") {
       return (20 + (distanceKm * 12)).round();
     } else if (type == "cab") {
       return (35 + (distanceKm * 16)).round();
     } else {
-      // Bike price
       return (15 + (distanceKm * 8)).round();
     }
   }
@@ -220,8 +382,8 @@ class RidersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final firestore = FirebaseFirestore.instance;
 
-    // 🔥 CHANGE 5: Calculate the ACTUAL distance between pickup and drop
-    double tripDistanceKm = calculateDistance(pickupLat, pickupLong, dropLat, dropLong);
+    final double tripDistanceKm =
+        calculateDistance(pickupLat, pickupLong, dropLat, dropLong);
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
@@ -241,25 +403,24 @@ class RidersPage extends StatelessWidget {
           final nearbyRiders = docs.where((doc) {
             final data = doc.data() as Map<String, dynamic>;
 
-            double riderLat = data['lat'];
-            double riderLong = data['long'];
+            final double riderLat = data['lat'];
+            final double riderLong = data['long'];
 
-            // This calculates how close the DRIVER is to the PICKUP
-            double distanceToDriver = calculateDistance(
-              pickupLat,
-              pickupLong,
-              riderLat,
-              riderLong,
-            );
+            final double distanceToDriver =
+                calculateDistance(pickupLat, pickupLong, riderLat, riderLong);
 
-            return distanceToDriver <= 0.5; // Filter drivers within 500m
+            return distanceToDriver <= searchRadiusKm;
           }).toList();
 
           if (nearbyRiders.isEmpty) {
-            return const Center(child: Text("No riders within 500m"));
+            return Center(
+              child: Text(
+                "No riders within ${searchRadiusKm.toStringAsFixed(0)} km",
+              ),
+            );
           }
 
-          List<Map<String, dynamic>> vehicleList =
+          final List<Map<String, dynamic>> vehicleList =
               nearbyRiders.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
             return {
@@ -302,32 +463,25 @@ class RidersPage extends StatelessWidget {
                     final data =
                         nearbyRiders[index].data() as Map<String, dynamic>;
 
-                    double riderLat = data['lat'];
-                    double riderLong = data['long'];
+                    final double riderLat = data['lat'];
+                    final double riderLong = data['long'];
 
-                    // 1. Find how far the driver is from the user (for the UI text)
-                    double driverDistanceFromUserKm = calculateDistance(
-                      pickupLat,
-                      pickupLong,
-                      riderLat,
-                      riderLong,
-                    );
-                    double distanceMeters = driverDistanceFromUserKm * 1000;
+                    final double driverDistanceFromUserKm =
+                        calculateDistance(pickupLat, pickupLong, riderLat, riderLong);
+                    final double distanceMeters = driverDistanceFromUserKm * 1000;
 
-                    // 🔥 BIKE UI FIX: Check if the vehicle is a bike
-                    bool isBike = data['type'] == "bike";
-                    bool isAuto = data['type'] == "rickshaw";
+                    final bool isBike = data['type'] == "bike";
+                    final bool isAuto = data['type'] == "rickshaw";
 
-                    // 🔥 CHANGE 6: Pass the `tripDistanceKm` to the fare calculators!
-                    int meterPrice = PuneFareCalculator.calculateFare(
-                      distance: tripDistanceKm, // Passed the real trip distance
+                    final int meterPrice = PuneFareCalculator.calculateFare(
+                      distance: tripDistanceKm,
                       isAuto: isAuto,
                     );
 
-                    int platformPrice =
-                        calculatePlatformPrice(tripDistanceKm, data['type']); // Passed the real trip distance
+                    final int platformPrice =
+                        calculatePlatformPrice(tripDistanceKm, data['type']);
 
-                    bool isMeterCheaper = meterPrice < platformPrice;
+                    final bool isMeterCheaper = meterPrice < platformPrice;
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 14),
@@ -340,7 +494,7 @@ class RidersPage extends StatelessWidget {
                             color: Colors.grey.shade300,
                             blurRadius: 6,
                             spreadRadius: 2,
-                          )
+                          ),
                         ],
                       ),
                       child: Row(
@@ -349,11 +503,10 @@ class RidersPage extends StatelessWidget {
                             radius: 26,
                             backgroundColor: Colors.black,
                             child: Icon(
-                              // 🔥 BIKE UI FIX: Assign motorcycle icon if it's a bike
                               data['type'] == "cab"
                                   ? Icons.local_taxi
-                                  : isBike 
-                                      ? Icons.motorcycle 
+                                  : isBike
+                                      ? Icons.motorcycle
                                       : Icons.electric_rickshaw,
                               color: Colors.white,
                             ),
@@ -366,19 +519,18 @@ class RidersPage extends StatelessWidget {
                                 Text(
                                   data['name'],
                                   style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   "${data['company']} • ${distanceMeters.toStringAsFixed(0)} m away",
-                                  style:
-                                      const TextStyle(color: Colors.grey),
+                                  style: const TextStyle(color: Colors.grey),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    // 🔥 BIKE UI FIX: Only show Meter price if it's NOT a bike
                                     if (!isBike) ...[
                                       Text(
                                         "Meter: ₹$meterPrice",
@@ -393,10 +545,9 @@ class RidersPage extends StatelessWidget {
                                       const SizedBox(width: 12),
                                     ],
                                     Text(
-                                      // 🔥 BIKE UI FIX: Rename "Platform" to "Fare" for bikes since they lack meters
-                                      isBike 
-                                        ? "Fare: ₹$platformPrice" 
-                                        : "Platform: ₹$platformPrice",
+                                      isBike
+                                          ? "Fare: ₹$platformPrice"
+                                          : "Platform: ₹$platformPrice",
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w500,
                                       ),

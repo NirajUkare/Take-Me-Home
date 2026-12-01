@@ -48,7 +48,7 @@ class _QRCodeScreenState extends State<QRCodeScreen> {
     try {
       final response = await http.post(
         Uri.parse(
-            "https://gvksth6m-3000.inc1.devtunnels.ms/api/verify/verify-cycle"),
+            "https://lsnvnm8c-3000.inc1.devtunnels.ms/api/verify/verify-cycle"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"cycleId": widget.cycleId}),
       );

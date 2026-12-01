@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,11 +11,15 @@ import 'package:lastmile_transport/Grouping_feature/ride_group_screen.dart';
 class NearbyUsersPage extends StatefulWidget {
   final String destinationId;
   final String priorityGender;
+  final double sourceLat;
+  final double sourceLong;
 
   const NearbyUsersPage({
     super.key,
     required this.destinationId,
     required this.priorityGender,
+    required this.sourceLat,
+    required this.sourceLong,
   });
 
   @override
@@ -22,22 +27,38 @@ class NearbyUsersPage extends StatefulWidget {
 }
 
 class _NearbyUsersPageState extends State<NearbyUsersPage> {
-  StreamSubscription<Position>? positionStream;
-
   final DatabaseReference dbRef = FirebaseDatabase.instance.ref();
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-  String? myId;
+  // Subscriptions, cancelled in dispose
+  StreamSubscription<Position>? _positionSub;
+  StreamSubscription<DatabaseEvent>? _usersSub;
+  StreamSubscription<DatabaseEvent>? _incomingSub;
+  final List<StreamSubscription<DatabaseEvent>> _requestStatusSubs = [];
+
+  String? myId; // Firebase UID, key in users/, rideRequests/, rideGroups/
   double? myLat;
   double? myLng;
 
-  double? selectedDestLat;
-  double? selectedDestLng;
+  // Drop-off coordinates, set in fetchDestinationAndNearbyLocations
+  double? _destLat;
+  double? _destLng;
+  bool _tripSaved = false;
 
-  List<String> validDestinationIds = [];
+  final Set<String> validDestinationIds = {};
+
+  // Each item: { "id": uid, "name": ..., "gender": ..., "distance": ... }
   List<Map<String, dynamic>> nearbyUsers = [];
 
+  final Set<String> _shownRequestIds = {};
   bool hasNavigatedToGroup = false;
+
+  // Only this user's node: users/{uid}. Null until the UID is known.
+  DatabaseReference? get _myUserRef {
+    final id = myId;
+    if (id == null || id.isEmpty) return null;
+    return dbRef.child("users").child(id);
+  }
 
   @override
   void initState() {
@@ -45,40 +66,81 @@ class _NearbyUsersPageState extends State<NearbyUsersPage> {
     initUser();
   }
 
+  @override
+  void dispose() {
+    _positionSub?.cancel();
+    _usersSub?.cancel();
+    _incomingSub?.cancel();
+    for (final sub in _requestStatusSubs) {
+      sub.cancel();
+    }
+    _myUserRef?.update({"isActive": false});
+    super.dispose();
+  }
+
   Future<void> initUser() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
+    if (user == null || user.uid.isEmpty) return;
 
-    myId = (user.phoneNumber ?? "").replaceAll('+', '');
+    myId = user.uid;
 
     await fetchDestinationAndNearbyLocations();
+    if (!mounted) return;
 
-    startLocationTracking();
+    await _saveTrip();
+    await startLocationTracking();
     listenForNearbyUsers();
     listenForIncomingRequests();
   }
 
+  // Saves this user's pickup and drop-off once. Uses the selected
+  // locations, not GPS, so the fare can be calculated later.
+  Future<void> _saveTrip() async {
+    final ref = _myUserRef;
+    if (ref == null || _tripSaved) return;
+    if (_destLat == null || _destLng == null) return;
+
+    try {
+      await ref.update({
+        "sourceLat": widget.sourceLat,
+        "sourceLong": widget.sourceLong,
+        "destLat": _destLat,
+        "destLong": _destLng,
+        "destinationId": widget.destinationId,
+        "isActive": true,
+      });
+      _tripSaved = true;
+    } catch (e) {
+      debugPrint("Save trip failed: $e");
+    }
+  }
+
+  // Finds all locations within 2 km of the chosen destination
   Future<void> fetchDestinationAndNearbyLocations() async {
-    final doc = await firestore
-        .collection("Locations")
-        .doc(widget.destinationId)
-        .get();
+    final destDoc =
+        await firestore.collection("Locations").doc(widget.destinationId).get();
+    final destData = destDoc.data();
+    if (destData == null) return;
 
-    selectedDestLat = doc["lat"];
-    selectedDestLng = doc["long"];
+    final destLat = (destData["lat"] as num).toDouble();
+    final destLng = (destData["long"] as num).toDouble();
+    _destLat = destLat;
+    _destLng = destLng;
 
-    final allLocations =
-        await firestore.collection("Locations").get();
+    final allLocations = await firestore.collection("Locations").get();
 
-    for (var location in allLocations.docs) {
-      double lat = location["lat"];
-      double lng = location["long"];
+    validDestinationIds.clear();
+    for (final location in allLocations.docs) {
+      final data = location.data();
+      final lat = data["lat"];
+      final lng = data["long"];
+      if (lat is! num || lng is! num) continue;
 
-      double distance = calculateDistance(
-        selectedDestLat!,
-        selectedDestLng!,
-        lat,
-        lng,
+      final distance = calculateDistance(
+        destLat,
+        destLng,
+        lat.toDouble(),
+        lng.toDouble(),
       );
 
       if (distance <= 2000) {
@@ -88,150 +150,172 @@ class _NearbyUsersPageState extends State<NearbyUsersPage> {
   }
 
   Future<void> startLocationTracking() async {
-    LocationPermission permission =
-        await Geolocator.requestPermission();
-
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
       return;
     }
 
-    positionStream = Geolocator.getPositionStream(
+    _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.bestForNavigation,
         distanceFilter: 5,
       ),
-    ).listen((Position position) async {
+    ).listen((Position position) {
       myLat = position.latitude;
       myLng = position.longitude;
 
-      await dbRef.child("users/$myId").update({
+      final ref = _myUserRef;
+      if (ref == null) return; // never write to users/ without a UID
+
+      ref.update({
         "lat": myLat,
         "long": myLng,
         "destinationId": widget.destinationId,
         "isActive": true,
       });
 
-      setState(() {});
+      if (mounted) setState(() {});
     });
   }
 
   void listenForNearbyUsers() {
-    dbRef.child("users").onValue.listen((event) {
-      if (myLat == null || myLng == null) return;
+    _usersSub = dbRef.child("users").onValue.listen((event) {
+      if (!mounted || myLat == null || myLng == null) return;
 
-      final data = event.snapshot.value as Map?;
-      if (data == null) return;
+      final raw = event.snapshot.value;
+      if (raw is! Map) return;
 
-      List<Map<String, dynamic>> tempList = [];
+      final List<Map<String, dynamic>> tempList = [];
 
-      data.forEach((key, value) {
-        if (key == myId) return;
+      raw.forEach((key, value) {
+        if (key == myId || value is! Map) return;
 
         final user = Map<String, dynamic>.from(value);
+        final lat = user["lat"];
+        final lng = user["long"];
 
-        if (user["isActive"] == true &&
-            user["lat"] != null &&
-            user["long"] != null &&
-            validDestinationIds.contains(user["destinationId"])) {
+        if (user["isActive"] != true || lat is! num || lng is! num) return;
+        if (!validDestinationIds.contains(user["destinationId"])) return;
 
-          if (widget.priorityGender != "No Preference") {
-            if (user["gender"] != widget.priorityGender) {
-              return;
-            }
-          }
+        if (widget.priorityGender != "No Preference" &&
+            user["gender"] != widget.priorityGender) {
+          return;
+        }
 
-          double distance = calculateDistance(
-            myLat!,
-            myLng!,
-            user["lat"],
-            user["long"],
-          );
+        final distance = calculateDistance(
+          myLat!,
+          myLng!,
+          lat.toDouble(),
+          lng.toDouble(),
+        );
 
-          if (distance <= 500) {
-            tempList.add({
-              "id": key,
-              "distance": distance.toStringAsFixed(1),
-            });
-          }
+        if (distance <= 500) {
+          tempList.add({
+            "id": key.toString(),
+            "name": (user["name"] ?? "Unknown").toString(),
+            "gender": (user["gender"] ?? "-").toString(),
+            "distance": distance.toStringAsFixed(0),
+          });
         }
       });
 
-      setState(() {
-        nearbyUsers = tempList;
-      });
+      setState(() => nearbyUsers = tempList);
     });
   }
 
   Future<void> sendRideRequest(String receiverId) async {
-    String requestId = dbRef.child("rideRequests").push().key!;
+    final senderId = myId;
+    if (senderId == null) return;
+
+    final requestId = dbRef.child("rideRequests").push().key!;
 
     await dbRef.child("rideRequests/$requestId").set({
-      "from": myId,
+      "from": senderId,
       "to": receiverId,
       "status": "pending",
       "createdAt": ServerValue.timestamp,
     });
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Request Sent")),
     );
 
-    listenForRequestStatus(requestId);
+    _listenForRequestStatus(requestId);
   }
 
-  void listenForRequestStatus(String requestId) {
-    dbRef.child("rideRequests/$requestId").onValue.listen((event) {
-      final data = event.snapshot.value as Map?;
-      if (data == null) return;
+  // Sender waits until the receiver accepts and creates a group
+  void _listenForRequestStatus(String requestId) {
+    final sub = dbRef.child("rideRequests/$requestId").onValue.listen((event) {
+      final raw = event.snapshot.value;
+      if (raw is! Map) return;
 
-      if (data["status"] == "accepted" &&
-          data["groupId"] != null &&
-          !hasNavigatedToGroup) {
-
-        hasNavigatedToGroup = true;
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                RideGroupScreen(groupId: data["groupId"]),
-          ),
-        );
+      final groupId = raw["groupId"];
+      if (raw["status"] == "accepted" && groupId != null) {
+        _openGroup(groupId.toString());
       }
     });
+    _requestStatusSubs.add(sub);
   }
 
+  // Receiver gets incoming requests addressed to their UID
   void listenForIncomingRequests() {
-    dbRef
+    _incomingSub = dbRef
         .child("rideRequests")
         .orderByChild("to")
         .equalTo(myId)
         .onChildAdded
-        .listen((event) {
-      final data = Map<String, dynamic>.from(event.snapshot.value as Map);
+        .listen((event) async {
+      final raw = event.snapshot.value;
+      final requestId = event.snapshot.key;
+      if (!mounted || requestId == null || raw is! Map) return;
 
-      if (data["status"] == "pending") {
-        showRequestDialog(event.snapshot.key!, data["from"]);
+      if (raw["status"] != "pending" || _shownRequestIds.contains(requestId)) {
+        return;
       }
+
+      _shownRequestIds.add(requestId);
+
+      final senderId = raw["from"].toString();
+      final senderName = await _getUserName(senderId);
+      if (!mounted) return;
+
+      _showRequestDialog(requestId, senderId, senderName);
     });
   }
 
-  void showRequestDialog(String requestId, String senderId) {
+  // Looks up a user's display name from users/{uid}/name
+  Future<String> _getUserName(String uid) async {
+    try {
+      final snapshot = await dbRef.child("users/$uid/name").get();
+      final value = snapshot.value;
+      if (value is String && value.isNotEmpty) return value;
+    } catch (_) {
+      // Fall through to the default below
+    }
+    return "Unknown user";
+  }
+
+  void _showRequestDialog(
+      String requestId, String senderId, String senderName) {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: const Text("Ride Request"),
-          content: Text("$senderId is requesting to share ride"),
+          content: Text("$senderName wants to share the ride"),
           actions: [
             TextButton(
               onPressed: () async {
                 await dbRef
                     .child("rideRequests/$requestId")
                     .update({"status": "rejected"});
-                Navigator.pop(context);
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
               child: const Text("Reject"),
             ),
@@ -241,8 +325,11 @@ class _NearbyUsersPageState extends State<NearbyUsersPage> {
                     .child("rideRequests/$requestId")
                     .update({"status": "accepted"});
 
-                createRideGroup(senderId, requestId);
-                Navigator.pop(context);
+                // Create the group first, then close the dialog
+                final groupId = await _createRideGroup(senderId, requestId);
+
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+                if (groupId != null) _openGroup(groupId);
               },
               child: const Text("Accept"),
             ),
@@ -252,171 +339,163 @@ class _NearbyUsersPageState extends State<NearbyUsersPage> {
     );
   }
 
-  Future<void> createRideGroup(
-      String otherUserId, String requestId) async {
+  Future<String?> _createRideGroup(String otherUserId, String requestId) async {
+    final currentId = myId;
+    if (currentId == null) return null;
 
-    String groupId = dbRef.child("rideGroups").push().key!;
+    final groupId = dbRef.child("rideGroups").push().key!;
 
     await dbRef.child("rideGroups/$groupId").set({
       "members": {
-        myId!: true,
+        currentId: true,
         otherUserId: true,
       },
       "createdAt": ServerValue.timestamp,
     });
 
-    await dbRef.child("rideRequests/$requestId").update({
-      "groupId": groupId,
-    });
+    await dbRef.child("rideRequests/$requestId").update({"groupId": groupId});
 
-    if (!hasNavigatedToGroup) {
-      hasNavigatedToGroup = true;
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              RideGroupScreen(groupId: groupId),
-        ),
-      );
-    }
+    return groupId;
   }
 
-  double calculateDistance(lat1, lon1, lat2, lon2) {
-    const R = 6371000;
-    double dLat = _degToRad(lat2 - lat1);
-    double dLon = _degToRad(lon2 - lon1);
+  void _openGroup(String groupId) {
+    if (!mounted || hasNavigatedToGroup) return;
+    hasNavigatedToGroup = true;
 
-    double a = sin(dLat / 2) * sin(dLat / 2) +
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RideGroupScreen(groupId: groupId),
+      ),
+    );
+  }
+
+  double calculateDistance(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    const double earthRadius = 6371000; // metres
+
+    final dLat = _degToRad(lat2 - lat1);
+    final dLon = _degToRad(lon2 - lon1);
+
+    final a = sin(dLat / 2) * sin(dLat / 2) +
         cos(_degToRad(lat1)) *
             cos(_degToRad(lat2)) *
             sin(dLon / 2) *
             sin(dLon / 2);
 
-    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    return R * c;
+    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return earthRadius * c;
   }
 
-  double _degToRad(deg) => deg * pi / 180;
+  double _degToRad(double deg) => deg * pi / 180;
 
   @override
-  void dispose() {
-    positionStream?.cancel();
-    if (myId != null) {
-      dbRef.child("users/$myId").update({"isActive": false});
-    }
-    super.dispose();
-  }
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
 
- @override
-Widget build(BuildContext context) {
-  final primary = Theme.of(context).colorScheme.primary;
-
-  return Scaffold(
-    backgroundColor: Colors.white,
-    appBar: AppBar(
-      title: const Text(
-        "Nearby Sharing Users",
-        style: TextStyle(color: Colors.white),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text(
+          "Nearby Sharing Users",
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: primary,
+        elevation: 0,
       ),
-      backgroundColor: primary,
-      elevation: 0,
-    ),
-    body: nearbyUsers.isEmpty
-        ? Center(
-            child: Text(
-              "No matching users",
-              style: TextStyle(
-                color: primary,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
+      body: nearbyUsers.isEmpty
+          ? Center(
+              child: Text(
+                "No matching users",
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          )
-        : ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: nearbyUsers.length,
-            itemBuilder: (context, index) {
-              final user = nearbyUsers[index];
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: nearbyUsers.length,
+              itemBuilder: (context, index) {
+                final user = nearbyUsers[index];
 
-              return Container(
-                margin: const EdgeInsets.only(bottom: 15),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: primary.withOpacity(0.2),
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 15),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: primary.withOpacity(0.2)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: primary.withOpacity(0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withOpacity(0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 25,
-                      backgroundColor: primary,
-                      child: const Icon(
-                        Icons.person,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "User: ${user["id"]}",
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            "Distance: ${user["distance"]} m",
-                            style: TextStyle(
-                              color: primary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 25,
                         backgroundColor: primary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(10),
+                        child: const Icon(Icons.person, color: Colors.white),
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user["name"],
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              "Gender: ${user["gender"]}",
+                              style: const TextStyle(color: Colors.grey),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "Distance: ${user["distance"]} m",
+                              style: TextStyle(
+                                color: primary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      onPressed: () {
-                        sendRideRequest(user["id"]);
-                      },
-                      child: const Text(
-                        "Request",
-                        style: TextStyle(
-                          color: Colors.white,
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () => sendRideRequest(user["id"]),
+                        child: const Text(
+                          "Request",
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-  );
-}
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
 }

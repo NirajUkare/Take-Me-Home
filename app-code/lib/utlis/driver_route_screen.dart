@@ -78,7 +78,12 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
     });
   }
 
-  double _calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+  double _calculateDistance(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
     return Geolocator.distanceBetween(lat1, lon1, lat2, lon2);
   }
 
@@ -90,10 +95,10 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
         .collection('rideRequests')
         .doc(seekerUid)
         .update({
-      "status": "accepted",
-      "driverId": driverUid,
-      "acceptedAt": FieldValue.serverTimestamp(),
-    });
+          "status": "accepted",
+          "driverId": driverUid,
+          "acceptedAt": FieldValue.serverTimestamp(),
+        });
 
     // Navigate to live map with seeker
     if (mounted) {
@@ -105,9 +110,9 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
       );
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Ride Accepted!")),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("Ride Accepted!")));
   }
 
   Future<void> _checkForRequests() async {
@@ -124,7 +129,9 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
     final routeData = routeSnapshot.data()?['route'] as List<dynamic>?;
     if (routeData == null || routeData.isEmpty) return;
 
-    final seekersSnapshot = await FirebaseDatabase.instance.ref("seekers").get();
+    final seekersSnapshot = await FirebaseDatabase.instance
+        .ref("seekers")
+        .get();
     List<Map<String, dynamic>> matchedSeekers = [];
 
     if (seekersSnapshot.exists) {
@@ -136,8 +143,10 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
 
         for (var point in routeData) {
           final distance = _calculateDistance(
-            seekerLat, seekerLng,
-            point['lat'], point['lng'],
+            seekerLat,
+            seekerLng,
+            point['lat'],
+            point['lng'],
           );
           if (distance <= 500) {
             matchedSeekers.add({
@@ -181,9 +190,9 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
         .get();
 
     if (snapshot.docs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No pending requests")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("No pending requests")));
       return;
     }
 
@@ -201,10 +210,8 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => MatchedSeekersSheet(
-        seekers: requests,
-        onAccept: _acceptRequest,
-      ),
+      builder: (context) =>
+          MatchedSeekersSheet(seekers: requests, onAccept: _acceptRequest),
     );
   }
 
@@ -223,7 +230,8 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
                   onPressed: _checkPendingRequests,
                 ),
                 Positioned(
-                  top: 8, right: 8,
+                  top: 8,
+                  right: 8,
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
@@ -252,101 +260,116 @@ class _DriverRouteScreenState extends State<DriverRouteScreen> {
               ),
             )
           : errorMessage != null
-              ? Center(child: Text("Error: $errorMessage"))
-              : Column(
-                  children: [
-                    // Route info banner
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      color: Colors.green.shade50,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.check_circle, color: Colors.green),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              "Route saved: ${widget.sourceName} → ${widget.destinationName}",
-                              style: const TextStyle(fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: widget.source,
-                          initialZoom: 13,
+          ? Center(child: Text("Error: $errorMessage"))
+          : Column(
+              children: [
+                // Route info banner
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  color: Colors.green.shade50,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.check_circle, color: Colors.green),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "Route saved: ${widget.sourceName} → ${widget.destinationName}",
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
-                        children: [
-                          TileLayer(
-                            urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                            userAgentPackageName: "com.example.lastmile_transport",
-                          ),
-                          PolylineLayer(polylines: [
-                            Polyline(
-                              points: routePoints,
-                              strokeWidth: 5,
-                              color: Colors.blue,
-                            ),
-                          ]),
-                          MarkerLayer(markers: [
-                            Marker(
-                              point: widget.source,
-                              width: 50, height: 50,
-                              child: const Icon(Icons.location_on, color: Colors.green, size: 40),
-                            ),
-                            Marker(
-                              point: widget.destination,
-                              width: 50, height: 50,
-                              child: const Icon(Icons.location_on, color: Colors.red, size: 40),
-                            ),
-                          ]),
-                        ],
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: _checkForRequests,
-                              icon: const Icon(Icons.radar),
-                              label: const Text("FIND SEEKERS"),
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                backgroundColor: Colors.black87,
-                                foregroundColor: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: _checkPendingRequests,
-                              icon: const Icon(Icons.inbox),
-                              label: Text(
-                                pendingRequestCount > 0
-                                    ? "REQUESTS ($pendingRequestCount)"
-                                    : "CHECK REQUESTS",
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                backgroundColor: pendingRequestCount > 0
-                                    ? Colors.orange
-                                    : Colors.grey.shade700,
-                                foregroundColor: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+                    ],
+                  ),
                 ),
+                Expanded(
+                  child: FlutterMap(
+                    options: MapOptions(
+                      initialCenter: widget.source,
+                      initialZoom: 13,
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                        userAgentPackageName: "com.example.lastmile_transport",
+                      ),
+                      PolylineLayer(
+                        polylines: [
+                          Polyline(
+                            points: routePoints,
+                            strokeWidth: 5,
+                            color: Colors.blue,
+                          ),
+                        ],
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: widget.source,
+                            width: 50,
+                            height: 50,
+                            child: const Icon(
+                              Icons.location_on,
+                              color: Colors.green,
+                              size: 40,
+                            ),
+                          ),
+                          Marker(
+                            point: widget.destination,
+                            width: 50,
+                            height: 50,
+                            child: const Icon(
+                              Icons.location_on,
+                              color: Colors.red,
+                              size: 40,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: _checkForRequests,
+                          icon: const Icon(Icons.radar),
+                          label: const Text("FIND SEEKERS"),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: Colors.black87,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: _checkPendingRequests,
+                          icon: const Icon(Icons.inbox),
+                          label: Text(
+                            pendingRequestCount > 0
+                                ? "REQUESTS ($pendingRequestCount)"
+                                : "CHECK REQUESTS",
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: pendingRequestCount > 0
+                                ? Colors.orange
+                                : Colors.grey.shade700,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
     );
   }
 }

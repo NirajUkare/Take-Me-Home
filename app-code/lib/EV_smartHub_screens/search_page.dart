@@ -1,17 +1,174 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'dart:convert';
+
 import 'package:lastmile_transport/home.dart'; // EVMapScreen
 import 'payment_page.dart';
+
+const String kOrsApiKey = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjllZGNhM2Q4NGRiZjQzYmU4ZGFmNmY3NzE5NmNhOWNkIiwiaCI6Im11cm11cjY0In0=';
+
+/// Firestore format:
+/// EV-Hubs/{hubDocumentId}
+/// {
+///   "name": "Swargate MSRTC Bus Stand",
+///   "locality": "Swargate",
+///   "lat": 18.4999546,
+///   "long": 73.8590071,
+///   "type": "bus_terminal",
+///   "operator": "MSRTC",
+///   "status": "proposed"
+/// }
+
+class EVHub {
+  final String id;
+  final String name;
+  final String locality;
+  final double latitude;
+  final double longitude;
+  final String type;
+  final String operator;
+  final String status;
+
+  const EVHub({
+    required this.id,
+    required this.name,
+    required this.locality,
+    required this.latitude,
+    required this.longitude,
+    required this.type,
+    required this.operator,
+    required this.status,
+  });
+
+  factory EVHub.fromDocument(
+    QueryDocumentSnapshot<Map<String, dynamic>> document,
+  ) {
+    final data = document.data();
+
+    double readCoordinate(dynamic value, String fieldName) {
+      if (value is num) return value.toDouble();
+      final parsed = double.tryParse(value?.toString() ?? '');
+      if (parsed == null) {
+        throw FormatException(
+          'Invalid or missing $fieldName in EV-Hubs/${document.id}',
+        );
+      }
+      return parsed;
+    }
+
+    return EVHub(
+      id: document.id,
+      name: (data['name'] ?? document.id).toString(),
+      locality: (data['locality'] ?? '').toString(),
+      latitude: readCoordinate(data['lat'], 'lat'),
+      longitude: readCoordinate(data['long'], 'long'),
+      type: (data['type'] ?? '').toString(),
+      operator: (data['operator'] ?? '').toString(),
+      status: (data['status'] ?? '').toString(),
+    );
+  }
+}
+
+/// Loads every hub directly from the flat EV-Hubs collection.
+class EVHubRepository {
+  static Future<List<EVHub>> fetchHubs() async {
+    final snapshot =
+        await FirebaseFirestore.instance.collection('EV-Hubs').get();
+
+    final hubs = <EVHub>[];
+
+    for (final document in snapshot.docs) {
+      try {
+        hubs.add(EVHub.fromDocument(document));
+      } catch (e) {
+        debugPrint('Skipping invalid hub ${document.id}: $e');
+      }
+    }
+
+    hubs.sort((a, b) => a.name.compareTo(b.name));
+    return hubs;
+  }
+}
+
+/// Result of an ORS route calculation.
+class RouteResult {
+  final double distanceKm;
+  final int durationMinutes;
+
+  const RouteResult({
+    required this.distanceKm,
+    required this.durationMinutes,
+  });
+}
+
+/// ORS directions helper used by both tabs.
+class OrsRouteService {
+  static const String _baseUrl =
+      'https://api.heigit.org/openrouteservice/v2/directions/driving-car';
+
+  static Future<RouteResult> calculateRoute({
+    required double fromLat,
+    required double fromLon,
+    required double toLat,
+    required double toLon,
+  }) async {
+    if (kOrsApiKey.isEmpty ) {
+      throw Exception('ORS API key is not set.');
+    }
+
+    // ORS expects coordinates as "longitude,latitude".
+    final uri = Uri.parse(_baseUrl).replace(
+      queryParameters: {
+        'api_key': kOrsApiKey,
+        'start': '$fromLon,$fromLat',
+        'end': '$toLon,$toLat',
+      },
+    );
+
+    final response = await http.get(
+      uri,
+      headers: {'Accept': 'application/json, application/geo+json'},
+    );
+
+    if (response.statusCode != 200) {
+      debugPrint('ORS status: ${response.statusCode}');
+      debugPrint('ORS body: ${response.body}');
+      throw Exception('ORS API error: ${response.statusCode}');
+    }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final features = data['features'] as List<dynamic>?;
+
+    if (features == null || features.isEmpty) {
+      throw Exception('No route found between these hubs.');
+    }
+
+    final feature = features.first as Map<String, dynamic>;
+    final summary = (feature['properties'] as Map<String, dynamic>)['summary']
+        as Map<String, dynamic>;
+
+    final distanceMeters = (summary['distance'] as num).toDouble();
+    final durationSeconds = (summary['duration'] as num).toDouble();
+
+    if (distanceMeters <= 0) {
+      throw Exception('Could not calculate route distance.');
+    }
+
+    return RouteResult(
+      distanceKm: distanceMeters / 1000,
+      durationMinutes: (durationSeconds / 60).ceil(),
+    );
+  }
+}
 
 class EVSmartHubSearchPage extends StatefulWidget {
   const EVSmartHubSearchPage({super.key});
 
   @override
-  State<EVSmartHubSearchPage> createState() =>
-      _EVSmartHubSearchPageState();
+  State<EVSmartHubSearchPage> createState() => _EVSmartHubSearchPageState();
 }
 
 class _EVSmartHubSearchPageState extends State<EVSmartHubSearchPage>
@@ -59,9 +216,9 @@ class _EVSmartHubSearchPageState extends State<EVSmartHubSearchPage>
   }
 }
 
-// =========================================================
-// TAB 1 — HUB TO HUB
-// =========================================================
+// ============================================================
+// TAB 1: HUB TO HUB
+// ============================================================
 
 class _HubToHubTab extends StatefulWidget {
   const _HubToHubTab();
@@ -75,342 +232,240 @@ class _HubToHubTabState extends State<_HubToHubTab>
   @override
   bool get wantKeepAlive => true;
 
-  String? sourceLocality;
-  String? sourceHub;
-  String? destLocality;
-  String? destHub;
+  final DatabaseReference bicyclesRef =
+      FirebaseDatabase.instance.ref('bicycles');
+
+  List<EVHub> allHubs = [];
+
+  EVHub? sourceHub;
+  EVHub? destinationHub;
 
   double distanceKm = 0;
   int estimatedMinutes = 0;
-  int extraMinutes = 0;
+  bool isLoadingHubs = true;
   bool isCalculatingDistance = false;
-
-  List<String> localities = [];
-  List<String> sourceHubs = [];
-  List<String> destHubs = [];
-
-  Map<String, Map<String, double>> hubLocations = {};
-
-  final DatabaseReference bicyclesRef =
-      FirebaseDatabase.instance.ref("bicycles");
-
-  static const String orsApiKey =
-      "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjY4YzkyMjA5ZjUwOWMyNzQ0Njc0YTk5NGRhNjM0NDIwM2ExYTkxMWVlNmE3ZTJlODUyNDlmYzk0IiwiaCI6Im11cm11cjY0In0=";
 
   @override
   void initState() {
     super.initState();
-    _loadLocalities();
+    _loadHubs();
   }
 
-  Future<void> _loadLocalities() async {
-    final snap =
-        await FirebaseFirestore.instance.collection("EV-Hubs").get();
-    setState(() {
-      localities = snap.docs.map((e) => e.id).toList();
-    });
-  }
-
-  Future<void> _loadHubs(String locality, bool isSource) async {
-    final snap = await FirebaseFirestore.instance
-        .collection("EV-Hubs")
-        .doc(locality)
-        .collection("Hubs")
-        .get();
-    setState(() {
-      if (isSource) {
-        sourceHubs = snap.docs.map((e) => e.id).toList();
-      } else {
-        destHubs = snap.docs.map((e) => e.id).toList();
-      }
-    });
-  }
-
-  Future<Map<String, double>?> _getHubCoordinates(
-      String locality, String hub) async {
+  Future<void> _loadHubs() async {
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection("EV-Hubs")
-          .doc(locality)
-          .collection("Hubs")
-          .doc(hub)
-          .get();
+      final hubs = await EVHubRepository.fetchHubs();
+      if (!mounted) return;
 
-      if (!doc.exists) return null;
-      final data = doc.data();
-      final location = data?["Up"] ?? data?["Down"];
-      if (location == null) return null;
+      setState(() {
+        allHubs = hubs;
+        isLoadingHubs = false;
+      });
 
-      final dynamic latVal = location["lat"];
-      final dynamic lonVal =
-          location["long"] ?? location["lon"] ?? location["lng"];
-
-      double? lat = latVal is num ? latVal.toDouble() : double.tryParse(latVal.toString());
-      double? lon = lonVal is num ? lonVal.toDouble() : double.tryParse(lonVal.toString());
-
-      if (lat != null && lon != null) return {"lat": lat, "lon": lon};
+      if (hubs.isEmpty) {
+        _showSnack('No valid EV hubs found in Firestore.');
+      }
     } catch (e) {
-      debugPrint("Error getting hub coordinates: $e");
+      if (!mounted) return;
+      setState(() => isLoadingHubs = false);
+      _showSnack('Unable to load EV hubs: $e');
     }
-    return null;
   }
 
   Future<void> _calculateDistanceAndPrice() async {
-    if (sourceLocality == null ||
-        sourceHub == null ||
-        destLocality == null ||
-        destHub == null) return;
+    final source = sourceHub;
+    final destination = destinationHub;
 
-    setState(() => isCalculatingDistance = true);
+    if (source == null || destination == null) return;
+
+    if (source.id == destination.id) {
+      setState(() {
+        distanceKm = 0;
+        estimatedMinutes = 0;
+        isCalculatingDistance = false;
+      });
+      _showSnack('Please select two different hubs.');
+      return;
+    }
+
+    setState(() {
+      isCalculatingDistance = true;
+      distanceKm = 0;
+      estimatedMinutes = 0;
+    });
 
     try {
-      final sourceCoords =
-          await _getHubCoordinates(sourceLocality!, sourceHub!);
-      final destCoords =
-          await _getHubCoordinates(destLocality!, destHub!);
+      final route = await OrsRouteService.calculateRoute(
+        fromLat: source.latitude,
+        fromLon: source.longitude,
+        toLat: destination.latitude,
+        toLon: destination.longitude,
+      );
 
-      if (sourceCoords == null || destCoords == null) {
-        _showSnack("Could not find hub coordinates");
-        setState(() => isCalculatingDistance = false);
+      if (!mounted) return;
+
+      setState(() {
+        distanceKm = route.distanceKm;
+        estimatedMinutes = route.durationMinutes;
+        isCalculatingDistance = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isCalculatingDistance = false);
+      _showSnack('Distance calculation failed: $e');
+    }
+  }
+
+  double get price => distanceKm * 5;
+
+/// Returns true if at least one bike under bicycles/{locality}/{hubId}
+/// has availability set to true (or the legacy string "yes").
+Future<bool> hasAvailableBike(String locality, String hubId) async {
+  final snapshot =
+      await FirebaseDatabase.instance.ref('bicycles/$locality/$hubId').get();
+
+  if (!snapshot.exists || snapshot.value is! Map) return false;
+
+  final bikes = snapshot.value as Map;
+  return bikes.values.any((bike) {
+    if (bike is! Map) return false;
+    final availability = bike['availability'];
+    return availability == true || availability == 'yes';
+  });
+}
+Future<bool> _checkBicycleAvailability() async {
+  final hub = sourceHub;
+  if (hub == null) return false;
+  return hasAvailableBike(hub.locality, hub.id);
+}
+
+  Future<void> _proceed() async {
+    final source = sourceHub;
+    final destination = destinationHub;
+
+    if (source == null || destination == null) {
+      _showSnack('Please select source and destination hubs.');
+      return;
+    }
+
+    if (distanceKm <= 0 || isCalculatingDistance) {
+      _showSnack('Please wait for distance calculation.');
+      return;
+    }
+
+    try {
+      final available = await _checkBicycleAvailability();
+
+      if (!mounted) return;
+
+      if (!available) {
+        _showSnack('No bicycles available at source hub.');
         return;
       }
 
-      hubLocations["source"] = sourceCoords;
-      hubLocations["dest"] = destCoords;
-
-      final response = await http.post(
-        Uri.parse(
-            "https://api.openrouteservice.org/v2/directions/driving-car/geojson"),
-        headers: {
-          "Authorization": orsApiKey,
-          "Content-Type": "application/json",
-        },
-        body: jsonEncode({
-          "coordinates": [
-            [sourceCoords["lon"], sourceCoords["lat"]],
-            [destCoords["lon"], destCoords["lat"]],
-          ],
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        num distanceMeters = _parseOrsDistance(data);
-
-        if (distanceMeters <= 0) throw Exception('Unexpected ORS response');
-
-        setState(() {
-          distanceKm = distanceMeters / 1000;
-          estimatedMinutes = (distanceKm * 10).ceil();
-          isCalculatingDistance = false;
-        });
-      } else {
-        throw Exception("ORS API error: ${response.statusCode}");
-      }
-    } catch (e) {
-      debugPrint("Error calculating distance: $e");
-      _showSnack("Error: ${e.toString()}");
-      setState(() => isCalculatingDistance = false);
-    }
-  }
-
-  num _parseOrsDistance(dynamic data) {
-    if (data is Map) {
-      if (data["routes"] is List && (data["routes"] as List).isNotEmpty) {
-        final r0 = (data["routes"] as List)[0];
-        if (r0 is Map && r0["summary"]?["distance"] != null) {
-          return r0["summary"]["distance"] as num;
-        }
-      }
-      if (data["features"] is List && (data["features"] as List).isNotEmpty) {
-        final f0 = (data["features"] as List)[0];
-        if (f0 is Map) {
-          final props = f0["properties"] as Map?;
-          if (props?["summary"]?["distance"] != null) {
-            return props!["summary"]["distance"] as num;
-          }
-          if (props?["segments"] is List) {
-            return (props!["segments"] as List).fold<num>(0, (s, seg) {
-              if (seg is Map && seg["distance"] != null) {
-                return s + (seg["distance"] as num);
-              }
-              return s;
-            });
-          }
-        }
-      }
-    }
-    return 0;
-  }
-
-  double get price {
-    double base = distanceKm * 5;
-    double extra = extraMinutes * 1.0;
-    return base + extra;
-  }
-
-  Future<bool> _checkBicycleAvailability() async {
-    if (sourceLocality == null || sourceHub == null) return false;
-    final snapshot =
-        await bicyclesRef.child(sourceLocality!).child(sourceHub!).get();
-    if (!snapshot.exists || snapshot.value is! Map) return false;
-    final bikes = Map<String, dynamic>.from(snapshot.value as Map);
-    return bikes.values
-        .any((bike) => bike is Map && bike["availability"] == "yes");
-  }
-
-  Future<void> _proceed() async {
-    if (sourceLocality == null ||
-        sourceHub == null ||
-        destLocality == null ||
-        destHub == null) {
-      _showSnack("Please complete all selections");
-      return;
-    }
-    if (distanceKm == 0) {
-      _showSnack("Please wait for distance calculation");
-      return;
-    }
-
-    final available = await _checkBicycleAvailability();
-    if (!available) {
-      _showSnack("No bicycles available at source hub");
-      return;
-    }
-
-    final sourceCoords = hubLocations["source"];
-    final destCoords = hubLocations["dest"];
-    if (sourceCoords == null || destCoords == null) {
-      _showSnack("Hub coordinates not available");
-      return;
-    }
-
-    if (!mounted) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => EVMapScreen(
-          bookingData: {
-            "bookingType": "hub_to_hub",
-            "sourceLocality": sourceLocality,
-            "sourceHub": sourceHub,
-            "sourceLat": sourceCoords["lat"],
-            "sourceLon": sourceCoords["lon"],
-            "destLocality": destLocality,
-            "destHub": destHub,
-            "destLat": destCoords["lat"],
-            "destLon": destCoords["lon"],
-            "distanceKm": distanceKm,
-            "estimatedMinutes": estimatedMinutes,
-            "extraMinutes": extraMinutes,
-            "price": price,
-          },
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EVMapScreen(
+            bookingData: {
+              'bookingType': 'hub_to_hub',
+              'sourceLocality': source.locality,
+              'sourceHub': source.id,
+              'sourceHubName': source.name,
+              'sourceLat': source.latitude,
+              'sourceLon': source.longitude,
+              'destLocality': destination.locality,
+              'destHub': destination.id,
+              'destHubName': destination.name,
+              'destLat': destination.latitude,
+              'destLon': destination.longitude,
+              'distanceKm': distanceKm,
+              'estimatedMinutes': estimatedMinutes,
+              'extraMinutes': 0,
+              'price': price,
+            },
+          ),
         ),
-      ),
+      );
+    } catch (e) {
+      if (mounted) _showSnack('Could not check bicycle availability: $e');
+    }
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
-  void _showSnack(String msg) {
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-    }
+  void _onSourceHubChanged(EVHub? value) {
+    setState(() {
+      sourceHub = value;
+      distanceKm = 0;
+      estimatedMinutes = 0;
+    });
+    _calculateDistanceAndPrice();
+  }
+
+  void _onDestinationHubChanged(EVHub? value) {
+    setState(() {
+      destinationHub = value;
+      distanceKm = 0;
+      estimatedMinutes = 0;
+    });
+    _calculateDistanceAndPrice();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
+    if (isLoadingHubs) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: ListView(
         children: [
-          _sectionLabel("Source"),
-          _localityDropdown(
-            value: sourceLocality,
-            onChanged: (v) {
-              setState(() {
-                sourceLocality = v;
-                sourceHub = null;
-                sourceHubs = [];
-                distanceKm = 0;
-              });
-              _loadHubs(v!, true);
-            },
-          ),
-          const SizedBox(height: 10),
+          _sectionLabel('Source'),
           _hubDropdown(
-            label: "Source Hub",
+            label: 'Source Hub',
             value: sourceHub,
-            hubs: sourceHubs,
-            onChanged: (v) {
-              setState(() {
-                sourceHub = v;
-                distanceKm = 0;
-              });
-              _calculateDistanceAndPrice();
-            },
+            hubs: allHubs.where((hub) => hub.id != destinationHub?.id).toList(),
+            onChanged: _onSourceHubChanged,
           ),
           const SizedBox(height: 20),
-          _sectionLabel("Destination"),
-          _localityDropdown(
-            value: destLocality,
-            onChanged: (v) {
-              setState(() {
-                destLocality = v;
-                destHub = null;
-                destHubs = [];
-                distanceKm = 0;
-              });
-              _loadHubs(v!, false);
-            },
-          ),
-          const SizedBox(height: 10),
+          _sectionLabel('Destination'),
           _hubDropdown(
-            label: "Destination Hub",
-            value: destHub,
-            hubs: destHubs,
-            onChanged: (v) {
-              setState(() {
-                destHub = v;
-                distanceKm = 0;
-              });
-              _calculateDistanceAndPrice();
-            },
+            label: 'Destination Hub',
+            value: destinationHub,
+            hubs: allHubs.where((hub) => hub.id != sourceHub?.id).toList(),
+            onChanged: _onDestinationHubChanged,
           ),
           const SizedBox(height: 20),
           if (isCalculatingDistance)
-            const _LoadingRow(label: "Calculating distance...")
+            const _LoadingRow(label: 'Calculating route...')
           else if (distanceKm > 0)
             _TripSummaryCard(
               distanceKm: distanceKm,
               estimatedMinutes: estimatedMinutes,
               price: price,
             ),
-          const SizedBox(height: 12),
-          TextField(
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: "Extra minutes (optional)",
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (v) {
-              setState(() {
-                extraMinutes = int.tryParse(v) ?? 0;
-              });
-            },
-          ),
           const SizedBox(height: 20),
           ElevatedButton(
             onPressed:
-                (distanceKm > 0 && !isCalculatingDistance) ? _proceed : null,
+                distanceKm > 0 && !isCalculatingDistance ? _proceed : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2563EB),
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: const Text(
-              "Proceed to Map",
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              'Proceed to Map',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -420,46 +475,55 @@ class _HubToHubTabState extends State<_HubToHubTab>
 
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: Color(0xFF2563EB))),
-      );
-
-  Widget _localityDropdown({
-    required String? value,
-    required ValueChanged<String?> onChanged,
-  }) =>
-      DropdownButtonFormField<String>(
-        value: value,
-        decoration: const InputDecoration(
-            labelText: "Select Locality", border: OutlineInputBorder()),
-        items: localities
-            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-            .toList(),
-        onChanged: onChanged,
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+            color: Color(0xFF2563EB),
+          ),
+        ),
       );
 
   Widget _hubDropdown({
     required String label,
-    required String? value,
-    required List<String> hubs,
-    required ValueChanged<String?> onChanged,
-  }) =>
-      DropdownButtonFormField<String>(
-        value: value,
-        decoration:
-            InputDecoration(labelText: label, border: const OutlineInputBorder()),
-        items:
-            hubs.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-        onChanged: onChanged,
-      );
+    required EVHub? value,
+    required List<EVHub> hubs,
+    required ValueChanged<EVHub?> onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value?.id,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: hubs
+          .map((hub) => DropdownMenuItem<String>(
+                value: hub.id,
+                child: Text(
+                  hub.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ))
+          .toList(),
+      onChanged: (id) {
+        EVHub? selected;
+        for (final hub in hubs) {
+          if (hub.id == id) {
+            selected = hub;
+            break;
+          }
+        }
+        onChanged(selected);
+      },
+    );
+  }
 }
 
-// =========================================================
-// TAB 2 — RENTAL
-// =========================================================
+// ============================================================
+// TAB 2: RENTAL
+// ============================================================
 
 class _RentalTab extends StatefulWidget {
   const _RentalTab();
@@ -473,183 +537,52 @@ class _RentalTabState extends State<_RentalTab>
   @override
   bool get wantKeepAlive => true;
 
-  // Source
-  String? sourceLocality;
-  String? sourceHub;
+  static const double ratePerMinute = 2.0;
 
-  // Same hub toggle
+  final DatabaseReference bicyclesRef =
+      FirebaseDatabase.instance.ref('bicycles');
+
+  List<EVHub> allHubs = [];
+
+  EVHub? sourceHub;
+
   bool sameHub = true;
+  EVHub? submissionHub;
 
-  // Submission hub (when different)
-  String? submissionLocality;
-  String? submissionHub;
-
-  // Time selection
   DateTime? scheduledDate;
   TimeOfDay? startTime;
   TimeOfDay? endTime;
 
-  // Calculated values
   double distanceKm = 0;
-  int durationMinutes = 0;
+  bool isLoadingHubs = true;
   bool isCalculatingDistance = false;
-
-  List<String> localities = [];
-  List<String> sourceHubs = [];
-  List<String> submissionHubs = [];
-
-  Map<String, Map<String, double>> hubLocations = {};
-
-  final DatabaseReference bicyclesRef =
-      FirebaseDatabase.instance.ref("bicycles");
-
-  static const String orsApiKey =
-      "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImFlYTdiMjdmM2NlNDY5NTAwYTM0YzNlZDdlYzI5MmM1YTkwMjhlMzQwNjI5OTQ4OTZmOTliZGQ3IiwiaCI6Im11cm11cjY0In0=";
-
-  // Rental: ₹2/min base + ₹5/km if different hub
-  static const double ratePerMinute = 2.0;
 
   @override
   void initState() {
     super.initState();
-    _loadLocalities();
+    _loadHubs();
   }
 
-  Future<void> _loadLocalities() async {
-    final snap =
-        await FirebaseFirestore.instance.collection("EV-Hubs").get();
-    setState(() {
-      localities = snap.docs.map((e) => e.id).toList();
-    });
-  }
-
-  Future<void> _loadHubs(String locality, bool isSource) async {
-    final snap = await FirebaseFirestore.instance
-        .collection("EV-Hubs")
-        .doc(locality)
-        .collection("Hubs")
-        .get();
-    setState(() {
-      if (isSource) {
-        sourceHubs = snap.docs.map((e) => e.id).toList();
-      } else {
-        submissionHubs = snap.docs.map((e) => e.id).toList();
-      }
-    });
-  }
-
-  Future<Map<String, double>?> _getHubCoordinates(
-      String locality, String hub) async {
+  Future<void> _loadHubs() async {
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection("EV-Hubs")
-          .doc(locality)
-          .collection("Hubs")
-          .doc(hub)
-          .get();
-      if (!doc.exists) return null;
-      final data = doc.data();
-      final location = data?["Up"] ?? data?["Down"];
-      if (location == null) return null;
-      final dynamic latVal = location["lat"];
-      final dynamic lonVal =
-          location["long"] ?? location["lon"] ?? location["lng"];
-      double? lat =
-          latVal is num ? latVal.toDouble() : double.tryParse(latVal.toString());
-      double? lon =
-          lonVal is num ? lonVal.toDouble() : double.tryParse(lonVal.toString());
-      if (lat != null && lon != null) return {"lat": lat, "lon": lon};
+      final hubs = await EVHubRepository.fetchHubs();
+      if (!mounted) return;
+
+      setState(() {
+        allHubs = hubs;
+        isLoadingHubs = false;
+      });
     } catch (e) {
-      debugPrint("Error getting hub coordinates: $e");
-    }
-    return null;
-  }
-
-  Future<void> _calculateDistanceForDifferentHub() async {
-    if (submissionLocality == null || submissionHub == null) return;
-    if (sourceLocality == null || sourceHub == null) return;
-
-    setState(() => isCalculatingDistance = true);
-
-    try {
-      final sourceCoords =
-          await _getHubCoordinates(sourceLocality!, sourceHub!);
-      final subCoords =
-          await _getHubCoordinates(submissionLocality!, submissionHub!);
-
-      if (sourceCoords == null || subCoords == null) {
-        _showSnack("Could not find hub coordinates");
-        setState(() => isCalculatingDistance = false);
-        return;
-      }
-
-      hubLocations["source"] = sourceCoords;
-      hubLocations["submission"] = subCoords;
-
-      final response = await http.post(
-        Uri.parse(
-            "https://api.openrouteservice.org/v2/directions/driving-car/geojson"),
-        headers: {
-          "Authorization": orsApiKey,
-          "Content-Type": "application/json",
-        },
-        body: jsonEncode({
-          "coordinates": [
-            [sourceCoords["lon"], sourceCoords["lat"]],
-            [subCoords["lon"], subCoords["lat"]],
-          ],
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        num distanceMeters = _parseOrsDistance(data);
-        setState(() {
-          distanceKm = distanceMeters > 0 ? distanceMeters / 1000 : 0;
-          isCalculatingDistance = false;
-        });
-      } else {
-        throw Exception("ORS error: ${response.statusCode}");
-      }
-    } catch (e) {
-      debugPrint("Distance calc error: $e");
-      _showSnack("Error calculating distance: $e");
-      setState(() => isCalculatingDistance = false);
+      if (!mounted) return;
+      setState(() => isLoadingHubs = false);
+      _showSnack('Unable to load EV hubs: $e');
     }
   }
 
-  num _parseOrsDistance(dynamic data) {
-    if (data is Map) {
-      if (data["routes"] is List && (data["routes"] as List).isNotEmpty) {
-        final r0 = (data["routes"] as List)[0];
-        if (r0 is Map && r0["summary"]?["distance"] != null) {
-          return r0["summary"]["distance"] as num;
-        }
-      }
-      if (data["features"] is List && (data["features"] as List).isNotEmpty) {
-        final f0 = (data["features"] as List)[0];
-        if (f0 is Map) {
-          final props = f0["properties"] as Map?;
-          if (props?["summary"]?["distance"] != null) {
-            return props!["summary"]["distance"] as num;
-          }
-          if (props?["segments"] is List) {
-            return (props!["segments"] as List).fold<num>(0, (s, seg) {
-              if (seg is Map && seg["distance"] != null) {
-                return s + (seg["distance"] as num);
-              }
-              return s;
-            });
-          }
-        }
-      }
-    }
-    return 0;
-  }
-
-  /// Duration in minutes between startTime and endTime on scheduledDate
   int _calcDurationMinutes() {
-    if (scheduledDate == null || startTime == null || endTime == null) return 0;
+    if (scheduledDate == null || startTime == null || endTime == null) {
+      return 0;
+    }
 
     final start = DateTime(
       scheduledDate!.year,
@@ -658,6 +591,7 @@ class _RentalTabState extends State<_RentalTab>
       startTime!.hour,
       startTime!.minute,
     );
+
     var end = DateTime(
       scheduledDate!.year,
       scheduledDate!.month,
@@ -666,45 +600,112 @@ class _RentalTabState extends State<_RentalTab>
       endTime!.minute,
     );
 
-    // If end is before start (crosses midnight), add a day
-    if (end.isBefore(start)) end = end.add(const Duration(days: 1));
+    if (end.isBefore(start)) {
+      end = end.add(const Duration(days: 1));
+    }
 
-    final diff = end.difference(start).inMinutes;
-    // Cap at 24 hours
-    return diff.clamp(0, 1440);
+    return end.difference(start).inMinutes.clamp(0, 1440);
+  }
+
+  int _calcDurationWithEnd(TimeOfDay endTimeValue) {
+    if (scheduledDate == null || startTime == null) return 0;
+
+    final start = DateTime(
+      scheduledDate!.year,
+      scheduledDate!.month,
+      scheduledDate!.day,
+      startTime!.hour,
+      startTime!.minute,
+    );
+
+    var end = DateTime(
+      scheduledDate!.year,
+      scheduledDate!.month,
+      scheduledDate!.day,
+      endTimeValue.hour,
+      endTimeValue.minute,
+    );
+
+    if (end.isBefore(start)) {
+      end = end.add(const Duration(days: 1));
+    }
+
+    return end.difference(start).inMinutes;
   }
 
   double get rentalPrice {
-    final mins = _calcDurationMinutes();
-    final timeCost = mins * ratePerMinute;
+    final timeCost = _calcDurationMinutes() * ratePerMinute;
     final distanceCost = sameHub ? 0.0 : distanceKm * 5.0;
     return timeCost + distanceCost;
   }
 
   bool get _canProceed {
-    if (sourceLocality == null || sourceHub == null) return false;
-    if (scheduledDate == null || startTime == null || endTime == null) return false;
-    final dur = _calcDurationMinutes();
-    if (dur <= 0) return false;
-    if (!sameHub && (submissionLocality == null || submissionHub == null)) {
+    if (sourceHub == null) return false;
+    if (scheduledDate == null || startTime == null || endTime == null) {
       return false;
     }
+    if (_calcDurationMinutes() <= 0) return false;
+
+    if (!sameHub && submissionHub == null) return false;
     if (!sameHub && isCalculatingDistance) return false;
+    if (!sameHub && distanceKm <= 0) return false;
+
     return true;
   }
 
+  Future<void> _calculateDistanceForDifferentHub() async {
+    final source = sourceHub;
+    final submission = submissionHub;
+
+    if (sameHub || source == null || submission == null) return;
+
+    if (source.id == submission.id) {
+      setState(() {
+        distanceKm = 0;
+        isCalculatingDistance = false;
+      });
+      _showSnack('Pickup and submission hubs must be different.');
+      return;
+    }
+
+    setState(() {
+      isCalculatingDistance = true;
+      distanceKm = 0;
+    });
+
+    try {
+      final route = await OrsRouteService.calculateRoute(
+        fromLat: source.latitude,
+        fromLon: source.longitude,
+        toLat: submission.latitude,
+        toLon: submission.longitude,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        distanceKm = route.distanceKm;
+        isCalculatingDistance = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isCalculatingDistance = false);
+      _showSnack('Distance calculation failed: $e');
+    }
+  }
+
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
+      initialDate: scheduledDate ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 30)),
     );
+
     if (picked != null) {
-      setState(() {
-        scheduledDate = picked;
-        durationMinutes = _calcDurationMinutes();
-      });
+      setState(() => scheduledDate = picked);
     }
   }
 
@@ -713,10 +714,11 @@ class _RentalTabState extends State<_RentalTab>
       context: context,
       initialTime: startTime ?? TimeOfDay.now(),
     );
+
     if (picked != null) {
       setState(() {
         startTime = picked;
-        durationMinutes = _calcDurationMinutes();
+        endTime = null;
       });
     }
   }
@@ -726,241 +728,224 @@ class _RentalTabState extends State<_RentalTab>
       context: context,
       initialTime: endTime ?? TimeOfDay.now(),
     );
-    if (picked != null) {
-      final tentativeDur = _calcDurationMinutesWithEnd(picked);
-      if (tentativeDur > 1440) {
-        _showSnack("Maximum rental duration is 24 hours");
-        return;
-      }
-      setState(() {
-        endTime = picked;
-        durationMinutes = _calcDurationMinutes();
-      });
-    }
-  }
 
-  int _calcDurationMinutesWithEnd(TimeOfDay end) {
-    if (scheduledDate == null || startTime == null) return 0;
-    final start = DateTime(
-      scheduledDate!.year,
-      scheduledDate!.month,
-      scheduledDate!.day,
-      startTime!.hour,
-      startTime!.minute,
-    );
-    var endDt = DateTime(
-      scheduledDate!.year,
-      scheduledDate!.month,
-      scheduledDate!.day,
-      end.hour,
-      end.minute,
-    );
-    if (endDt.isBefore(start)) endDt = endDt.add(const Duration(days: 1));
-    return endDt.difference(start).inMinutes.clamp(0, 1440);
-  }
+    if (picked == null) return;
 
-  String _formatDate(DateTime dt) =>
-      "${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}";
+    final duration = _calcDurationWithEnd(picked);
 
-  String _formatTime(TimeOfDay t) =>
-      "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}";
-
-  Future<bool> _checkBicycleAvailability() async {
-    if (sourceLocality == null || sourceHub == null) return false;
-    final snapshot =
-        await bicyclesRef.child(sourceLocality!).child(sourceHub!).get();
-    if (!snapshot.exists || snapshot.value is! Map) return false;
-    final bikes = Map<String, dynamic>.from(snapshot.value as Map);
-    return bikes.values
-        .any((bike) => bike is Map && bike["availability"] == "yes");
-  }
-
-  Future<void> _proceed() async {
-    if (!_canProceed) return;
-
-    final dur = _calcDurationMinutes();
-
-    final available = await _checkBicycleAvailability();
-    if (!available) {
-      _showSnack("No bicycles available at source hub");
+    if (duration <= 0) {
+      _showSnack('Rental duration must be greater than zero.');
       return;
     }
 
-    // Ensure source coords are cached for same-hub scenario
-    if (sameHub || hubLocations["source"] == null) {
-      final sc = await _getHubCoordinates(sourceLocality!, sourceHub!);
-      if (sc != null) hubLocations["source"] = sc;
+    if (duration > 1440) {
+      _showSnack('Maximum rental duration is 24 hours.');
+      return;
     }
 
-    final sourceCoords = hubLocations["source"];
-    final subCoords =
-        sameHub ? hubLocations["source"] : hubLocations["submission"];
+    setState(() => endTime = picked);
+  }
 
-    if (!mounted) return;
+  String _formatDate(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PaymentPage(
-          bookingData: {
-            "bookingType": "rental",
-            "sourceLocality": sourceLocality,
-            "sourceHub": sourceHub,
-            "sourceLat": sourceCoords?["lat"] ?? 0.0,
-            "sourceLon": sourceCoords?["lon"] ?? 0.0,
-            "submissionLocality":
-                sameHub ? sourceLocality : submissionLocality,
-            "submissionHub": sameHub ? sourceHub : submissionHub,
-            "submissionLat": subCoords?["lat"] ?? 0.0,
-            "submissionLon": subCoords?["lon"] ?? 0.0,
-            "sameHub": sameHub,
-            "scheduledDate": _formatDate(scheduledDate!),
-            "startTime": _formatTime(startTime!),
-            "endTime": _formatTime(endTime!),
-            "durationMinutes": dur,
-            "distanceKm": distanceKm,
-            "price": rentalPrice,
-          },
+  String _formatTime(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+Future<bool> hasAvailableBike(String locality, String hubId) async {
+  final snapshot =
+      await FirebaseDatabase.instance.ref('bicycles/$locality/$hubId').get();
+
+  if (!snapshot.exists || snapshot.value is! Map) return false;
+
+  final bikes = snapshot.value as Map;
+  return bikes.values.any((bike) {
+    if (bike is! Map) return false;
+    final availability = bike['availability'];
+    return availability == true || availability == 'yes';
+  });
+}      
+
+Future<bool> _checkBicycleAvailability() async {
+  final hub = sourceHub;
+  if (hub == null) return false;
+  return hasAvailableBike(hub.locality, hub.id);
+}
+
+  Future<void> _proceed() async {
+    if (!_canProceed) {
+      _showSnack('Please complete all booking details.');
+      return;
+    }
+
+    final source = sourceHub!;
+    final submission = sameHub ? source : submissionHub!;
+    final duration = _calcDurationMinutes();
+
+    try {
+      final available = await _checkBicycleAvailability();
+
+      if (!mounted) return;
+
+      if (!available) {
+        _showSnack('No bicycles available at pickup hub.');
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentPage(
+            bookingData: {
+              'bookingType': 'rental',
+              'sourceLocality': source.locality,
+              'sourceHub': source.id,
+              'sourceHubName': source.name,
+              'sourceLat': source.latitude,
+              'sourceLon': source.longitude,
+              'submissionLocality': submission.locality,
+              'submissionHub': submission.id,
+              'submissionHubName': submission.name,
+              'submissionLat': submission.latitude,
+              'submissionLon': submission.longitude,
+              'sameHub': sameHub,
+              'scheduledDate': _formatDate(scheduledDate!),
+              'startTime': _formatTime(startTime!),
+              'endTime': _formatTime(endTime!),
+              'durationMinutes': duration,
+              'distanceKm': sameHub ? 0.0 : distanceKm,
+              'price': rentalPrice,
+            },
+          ),
         ),
-      ),
+      );
+    } catch (e) {
+      if (mounted) _showSnack('Could not check bicycle availability: $e');
+    }
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
   }
 
-  void _showSnack(String msg) {
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
+  void _onSourceHubChanged(EVHub? value) {
+    setState(() {
+      sourceHub = value;
+      distanceKm = 0;
+    });
+
+    if (!sameHub && submissionHub != null) {
+      _calculateDistanceForDifferentHub();
     }
+  }
+
+  void _onSubmissionHubChanged(EVHub? value) {
+    setState(() {
+      submissionHub = value;
+      distanceKm = 0;
+    });
+    _calculateDistanceForDifferentHub();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final dur = _calcDurationMinutes();
+
+    if (isLoadingHubs) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final duration = _calcDurationMinutes();
 
     return Padding(
       padding: const EdgeInsets.all(16),
       child: ListView(
         children: [
-          // ─── Pickup Hub ───────────────────────────────────
-          _sectionLabel("Pickup Hub"),
-          _localityDropdown(
-            value: sourceLocality,
-            label: "Pickup Locality",
-            onChanged: (v) {
-              setState(() {
-                sourceLocality = v;
-                sourceHub = null;
-                sourceHubs = [];
-              });
-              _loadHubs(v!, true);
-            },
-          ),
-          const SizedBox(height: 10),
+          _sectionLabel('Pickup Hub'),
           _hubDropdown(
-            label: "Pickup Hub",
+            label: 'Pickup Hub',
             value: sourceHub,
-            hubs: sourceHubs,
-            onChanged: (v) => setState(() => sourceHub = v),
+            hubs: allHubs.where((hub) => hub.id != submissionHub?.id).toList(),
+            onChanged: _onSourceHubChanged,
           ),
           const SizedBox(height: 20),
-
-          // ─── Return to same hub? ──────────────────────────
           Card(
             child: SwitchListTile(
-              title: const Text("Return to the same hub"),
+              title: const Text('Return to the same hub'),
               subtitle: Text(
                 sameHub
-                    ? "Bicycle must be returned to the pickup hub"
-                    : "Choose a different submission hub",
+                    ? 'Return the bicycle to the pickup hub'
+                    : 'Choose a different submission hub',
               ),
               value: sameHub,
-              onChanged: (v) {
+              onChanged: (value) {
                 setState(() {
-                  sameHub = v;
-                  if (v) {
-                    submissionLocality = null;
+                  sameHub = value;
+                  distanceKm = 0;
+                  if (value) {
                     submissionHub = null;
-                    submissionHubs = [];
-                    distanceKm = 0;
                   }
                 });
               },
             ),
           ),
           const SizedBox(height: 12),
-
-          // ─── Submission Hub (if different) ────────────────
           if (!sameHub) ...[
-            _sectionLabel("Submission Hub"),
-            _localityDropdown(
-              value: submissionLocality,
-              label: "Submission Locality",
-              onChanged: (v) {
-                setState(() {
-                  submissionLocality = v;
-                  submissionHub = null;
-                  submissionHubs = [];
-                  distanceKm = 0;
-                });
-                _loadHubs(v!, false);
-              },
-            ),
-            const SizedBox(height: 10),
+            _sectionLabel('Submission Hub'),
             _hubDropdown(
-              label: "Submission Hub",
+              label: 'Submission Hub',
               value: submissionHub,
-              hubs: submissionHubs,
-              onChanged: (v) {
-                setState(() {
-                  submissionHub = v;
-                  distanceKm = 0;
-                });
-                _calculateDistanceForDifferentHub();
-              },
+              hubs: allHubs.where((hub) => hub.id != sourceHub?.id).toList(),
+              onChanged: _onSubmissionHubChanged,
             ),
             const SizedBox(height: 12),
             if (isCalculatingDistance)
-              const _LoadingRow(label: "Calculating distance between hubs..."),
+              const _LoadingRow(
+                label: 'Calculating distance between hubs...',
+              )
+            else if (distanceKm > 0)
+              Text(
+                'Drop-off distance: ${distanceKm.toStringAsFixed(2)} km',
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
           ],
-
-          // ─── Schedule ─────────────────────────────────────
-          _sectionLabel("Schedule"),
+          const SizedBox(height: 20),
+          _sectionLabel('Schedule'),
           _dateTile(),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _timeTile("Start Time", startTime, _pickStartTime)),
+              Expanded(
+                child: _timeTile('Start Time', startTime, _pickStartTime),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _timeTile("End Time", endTime, _pickEndTime)),
+              Expanded(
+                child: _timeTile('End Time', endTime, _pickEndTime),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          if (startTime != null && endTime != null && dur > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                "Duration: ${dur ~/ 60}h ${dur % 60}m"
-                "${dur >= 1440 ? ' (max 24h)' : ''}",
-                style: TextStyle(
-                  color: dur >= 1440 ? Colors.orange : Colors.grey[700],
-                  fontWeight: FontWeight.w500,
-                ),
+          if (duration > 0)
+            Text(
+              'Duration: ${duration ~/ 60}h ${duration % 60}m',
+              style: const TextStyle(
+                color: Colors.black54,
+                fontWeight: FontWeight.w500,
               ),
             ),
-
-          // ─── Price Summary ────────────────────────────────
-          if (dur > 0) ...[
+          if (duration > 0) ...[
             const SizedBox(height: 12),
             _RentalPriceSummary(
-              durationMinutes: dur,
+              durationMinutes: duration,
               distanceKm: sameHub ? 0 : distanceKm,
               totalPrice: rentalPrice,
               ratePerMinute: ratePerMinute,
               sameHub: sameHub,
             ),
           ],
-
           const SizedBox(height: 20),
           ElevatedButton(
             onPressed: _canProceed ? _proceed : null,
@@ -969,9 +954,11 @@ class _RentalTabState extends State<_RentalTab>
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: const Text(
-              "Proceed to Payment",
-              style:
-                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              'Proceed to Payment',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -981,54 +968,63 @@ class _RentalTabState extends State<_RentalTab>
 
   Widget _sectionLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: Color(0xFF2563EB))),
-      );
-
-  Widget _localityDropdown({
-    required String? value,
-    required String label,
-    required ValueChanged<String?> onChanged,
-  }) =>
-      DropdownButtonFormField<String>(
-        value: value,
-        decoration: InputDecoration(
-            labelText: label, border: const OutlineInputBorder()),
-        items: localities
-            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-            .toList(),
-        onChanged: onChanged,
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+            color: Color(0xFF2563EB),
+          ),
+        ),
       );
 
   Widget _hubDropdown({
     required String label,
-    required String? value,
-    required List<String> hubs,
-    required ValueChanged<String?> onChanged,
-  }) =>
-      DropdownButtonFormField<String>(
-        value: value,
-        decoration:
-            InputDecoration(labelText: label, border: const OutlineInputBorder()),
-        items:
-            hubs.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-        onChanged: onChanged,
-      );
+    required EVHub? value,
+    required List<EVHub> hubs,
+    required ValueChanged<EVHub?> onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value?.id,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: hubs
+          .map((hub) => DropdownMenuItem<String>(
+                value: hub.id,
+                child: Text(
+                  hub.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ))
+          .toList(),
+      onChanged: (id) {
+        EVHub? selected;
+        for (final hub in hubs) {
+          if (hub.id == id) {
+            selected = hub;
+            break;
+          }
+        }
+        onChanged(selected);
+      },
+    );
+  }
 
   Widget _dateTile() => InkWell(
         onTap: _pickDate,
         child: InputDecorator(
           decoration: const InputDecoration(
-              labelText: "Scheduled Date",
-              border: OutlineInputBorder(),
-              suffixIcon: Icon(Icons.calendar_today)),
+            labelText: 'Scheduled Date',
+            border: OutlineInputBorder(),
+            suffixIcon: Icon(Icons.calendar_today),
+          ),
           child: Text(
             scheduledDate != null
                 ? _formatDate(scheduledDate!)
-                : "Tap to select date",
+                : 'Tap to select date',
             style: TextStyle(
               color: scheduledDate != null ? Colors.black : Colors.grey,
             ),
@@ -1036,17 +1032,17 @@ class _RentalTabState extends State<_RentalTab>
         ),
       );
 
-  Widget _timeTile(
-          String label, TimeOfDay? time, VoidCallback onTap) =>
+  Widget _timeTile(String label, TimeOfDay? time, VoidCallback onTap) =>
       InkWell(
         onTap: onTap,
         child: InputDecorator(
           decoration: InputDecoration(
-              labelText: label,
-              border: const OutlineInputBorder(),
-              suffixIcon: const Icon(Icons.access_time)),
+            labelText: label,
+            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.access_time),
+          ),
           child: Text(
-            time != null ? _formatTime(time) : "Tap to select",
+            time != null ? _formatTime(time) : 'Tap to select',
             style: TextStyle(
               color: time != null ? Colors.black : Colors.grey,
             ),
@@ -1055,12 +1051,13 @@ class _RentalTabState extends State<_RentalTab>
       );
 }
 
-// =========================================================
+// ============================================================
 // SHARED WIDGETS
-// =========================================================
+// ============================================================
 
 class _LoadingRow extends StatelessWidget {
   final String label;
+
   const _LoadingRow({required this.label});
 
   @override
@@ -1102,15 +1099,26 @@ class _TripSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("Trip Summary",
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            const Text(
+              'Trip Summary',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
             const Divider(),
-            _row(Icons.straighten, "Distance",
-                "${distanceKm.toStringAsFixed(2)} km"),
-            _row(Icons.timer, "Estimated Time", "$estimatedMinutes min"),
-            _row(Icons.currency_rupee, "Estimated Price",
-                "₹${price.toStringAsFixed(2)}"),
+            _row(
+              Icons.straighten,
+              'Distance',
+              '${distanceKm.toStringAsFixed(2)} km',
+            ),
+            _row(
+              Icons.timer,
+              'Estimated Time',
+              '$estimatedMinutes min',
+            ),
+            _row(
+              Icons.currency_rupee,
+              'Estimated Price',
+              '₹${price.toStringAsFixed(2)}',
+            ),
           ],
         ),
       ),
@@ -1123,10 +1131,13 @@ class _TripSummaryCard extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: const Color(0xFF2563EB)),
             const SizedBox(width: 8),
-            Text("$label: ",
-                style: const TextStyle(color: Colors.grey)),
-            Text(value,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text('$label: ', style: const TextStyle(color: Colors.grey)),
+            Expanded(
+              child: Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
           ],
         ),
       );
@@ -1150,7 +1161,7 @@ class _RentalPriceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timeCost = durationMinutes * ratePerMinute;
-    final distCost = sameHub ? 0.0 : distanceKm * 5.0;
+    final distanceCost = sameHub ? 0.0 : distanceKm * 5.0;
 
     return Card(
       elevation: 2,
@@ -1160,29 +1171,39 @@ class _RentalPriceSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("Rental Price Breakdown",
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            const Text(
+              'Rental Price Breakdown',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
             const Divider(),
-            _row("Time charge",
-                "${durationMinutes ~/ 60}h ${durationMinutes % 60}m × ₹${ratePerMinute.toStringAsFixed(0)}/min",
-                "₹${timeCost.toStringAsFixed(2)}"),
+            _row(
+              'Time charge',
+              '${durationMinutes ~/ 60}h ${durationMinutes % 60}m × '
+                  '₹${ratePerMinute.toStringAsFixed(0)}/min',
+              '₹${timeCost.toStringAsFixed(2)}',
+            ),
             if (!sameHub)
-              _row("Drop-off distance",
-                  "${distanceKm.toStringAsFixed(2)} km × ₹5/km",
-                  "₹${distCost.toStringAsFixed(2)}"),
+              _row(
+                'Drop-off distance',
+                '${distanceKm.toStringAsFixed(2)} km × ₹5/km',
+                '₹${distanceCost.toStringAsFixed(2)}',
+              ),
             const Divider(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Total",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                Text("₹${totalPrice.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: Color(0xFF2563EB))),
+                const Text(
+                  'Total',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                Text(
+                  '₹${totalPrice.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: Color(0xFF2563EB),
+                  ),
+                ),
               ],
             ),
           ],
@@ -1199,17 +1220,18 @@ class _RentalPriceSummary extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style:
-                          const TextStyle(fontWeight: FontWeight.w500)),
-                  Text(subtitle,
-                      style: const TextStyle(
-                          fontSize: 12, color: Colors.grey)),
+                  Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                 ],
               ),
             ),
-            Text(value,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
       );

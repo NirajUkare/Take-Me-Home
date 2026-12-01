@@ -19,7 +19,7 @@ class _PaymentPageState extends State<PaymentPage> {
   final DatabaseReference bicyclesRef =
       FirebaseDatabase.instance.ref("bicycles");
 
-  // ✅ Hub-to-hub and rental bookings stored in separate sub-paths
+  // Hub-to-hub and rental bookings stored in separate sub-paths
   final DatabaseReference hubToHubRef =
       FirebaseDatabase.instance.ref("bookings/hub_to_hub");
 
@@ -33,6 +33,27 @@ class _PaymentPageState extends State<PaymentPage> {
     {"title": "Credit / Debit Card", "icon": Icons.credit_card},
     {"title": "UPI ID", "icon": Icons.qr_code},
   ];
+
+  /// Returns the signed-in user's phone number from Firebase Auth.
+  /// Falls back to the UID when no phone number is available
+  /// (for example, if the user signed in with Google or email).
+  /// Returns null if nobody is signed in.
+  String? _currentUserId() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+
+    final phone = user.phoneNumber;
+    if (phone != null && phone.isNotEmpty) return phone;
+
+    for (final info in user.providerData) {
+      final providerPhone = info.phoneNumber;
+      if (providerPhone != null && providerPhone.isNotEmpty) {
+        return providerPhone;
+      }
+    }
+
+    return user.uid;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +88,10 @@ class _PaymentPageState extends State<PaymentPage> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2)),
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
               child: Column(
@@ -86,50 +108,78 @@ class _PaymentPageState extends State<PaymentPage> {
                       Text(
                         isRental ? "Rental Booking" : "Hub-to-Hub Booking",
                         style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2563EB)),
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2563EB),
+                        ),
                       ),
                     ],
                   ),
                   const Divider(height: 20),
-                  const Text("Total Amount",
-                      style: TextStyle(color: Colors.grey)),
+                  const Text(
+                    "Total Amount",
+                    style: TextStyle(color: Colors.grey),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     "₹ ${(data['price'] as num).toStringAsFixed(2)}",
                     style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2563EB)),
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2563EB),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (isRental) ...[
-                    _summaryRow(Icons.location_on, "Pickup Hub",
-                        "${data['sourceHub']}"),
                     _summaryRow(
-                        Icons.flag,
-                        "Submission Hub",
-                        data['sameHub'] == true
-                            ? "${data['submissionHub']} (same)"
-                            : "${data['submissionHub']}"),
-                    _summaryRow(Icons.calendar_today, "Date",
-                        "${data['scheduledDate']}"),
-                    _summaryRow(Icons.access_time, "Time",
-                        "${data['startTime']} → ${data['endTime']}"),
-                    _summaryRow(Icons.timer, "Duration",
-                        "${(data['durationMinutes'] as num) ~/ 60}h ${(data['durationMinutes'] as num) % 60}m"),
+                      Icons.location_on,
+                      "Pickup Hub",
+                      "${data['sourceHub']}",
+                    ),
+                    _summaryRow(
+                      Icons.flag,
+                      "Submission Hub",
+                      data['sameHub'] == true
+                          ? "${data['submissionHub']} (same)"
+                          : "${data['submissionHub']}",
+                    ),
+                    _summaryRow(
+                      Icons.calendar_today,
+                      "Date",
+                      "${data['scheduledDate']}",
+                    ),
+                    _summaryRow(
+                      Icons.access_time,
+                      "Time",
+                      "${data['startTime']} → ${data['endTime']}",
+                    ),
+                    _summaryRow(
+                      Icons.timer,
+                      "Duration",
+                      "${(data['durationMinutes'] as num) ~/ 60}h ${(data['durationMinutes'] as num) % 60}m",
+                    ),
                     if ((data['distanceKm'] as num) > 0)
-                      _summaryRow(Icons.straighten, "Drop-off distance",
-                          "${(data['distanceKm'] as num).toStringAsFixed(2)} km"),
+                      _summaryRow(
+                        Icons.straighten,
+                        "Drop-off distance",
+                        "${(data['distanceKm'] as num).toStringAsFixed(2)} km",
+                      ),
                   ] else ...[
-                    _summaryRow(Icons.location_on, "From",
-                        "${data['sourceHub']}"),
                     _summaryRow(
-                        Icons.flag, "To", "${data['destHub']}"),
-                    _summaryRow(Icons.straighten, "Distance",
-                        "${(data['distanceKm'] as num).toStringAsFixed(2)} km"),
-                    _summaryRow(Icons.timer, "Estimated Time",
-                        "${data['estimatedMinutes']} min"),
+                      Icons.location_on,
+                      "From",
+                      "${data['sourceHub']}",
+                    ),
+                    _summaryRow(Icons.flag, "To", "${data['destHub']}"),
+                    _summaryRow(
+                      Icons.straighten,
+                      "Distance",
+                      "${(data['distanceKm'] as num).toStringAsFixed(2)} km",
+                    ),
+                    _summaryRow(
+                      Icons.timer,
+                      "Estimated Time",
+                      "${data['estimatedMinutes']} min",
+                    ),
                   ],
                 ],
               ),
@@ -137,17 +187,20 @@ class _PaymentPageState extends State<PaymentPage> {
 
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text("Choose Payment Method",
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(
+                "Choose Payment Method",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
             const SizedBox(height: 10),
 
             Expanded(
               child: ListView(
                 children: paymentMethods
-                    .map((m) =>
-                        _paymentTile(m["title"] as String, m["icon"] as IconData))
+                    .map((m) => _paymentTile(
+                          m["title"] as String,
+                          m["icon"] as IconData,
+                        ))
                     .toList(),
               ),
             ),
@@ -155,15 +208,15 @@ class _PaymentPageState extends State<PaymentPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed:
-                    (selectedMethod == null || isProcessing)
-                        ? null
-                        : _processPayment,
+                onPressed: (selectedMethod == null || isProcessing)
+                    ? null
+                    : _processPayment,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2563EB),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: isProcessing
                     ? const SizedBox(
@@ -197,19 +250,24 @@ class _PaymentPageState extends State<PaymentPage> {
     );
   }
 
-  Widget _summaryRow(IconData icon, String label, String value) =>
-      Padding(
+  Widget _summaryRow(IconData icon, String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
             Icon(icon, size: 16, color: Colors.grey),
             const SizedBox(width: 8),
-            Text("$label: ",
-                style: const TextStyle(color: Colors.grey, fontSize: 13)),
+            Text(
+              "$label: ",
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
+            ),
             Expanded(
-              child: Text(value,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w500, fontSize: 13)),
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ],
         ),
@@ -219,15 +277,14 @@ class _PaymentPageState extends State<PaymentPage> {
         child: RadioListTile<String>(
           value: title,
           groupValue: selectedMethod,
-          onChanged: (v) =>
-              setState(() => selectedMethod = v),
+          onChanged: (v) => setState(() => selectedMethod = v),
           title: Text(title),
           secondary: Icon(icon, color: const Color(0xFF2563EB)),
         ),
       );
 
   // =====================================================
-  // 🔥 MAIN BOOKING LOGIC
+  // MAIN BOOKING LOGIC
   // =====================================================
   Future<void> _processPayment() async {
     setState(() => isProcessing = true);
@@ -239,26 +296,66 @@ class _PaymentPageState extends State<PaymentPage> {
     final data = widget.bookingData!;
     final bool isRental = data['bookingType'] == 'rental';
 
+    // Tracks a bike we locked, so we can release it if booking fails
+    String? lockedBikeId;
+    String? lockedHubPath;
+
     try {
-      final userPhone =
-          FirebaseAuth.instance.currentUser?.phoneNumber ?? "unknown";
+      // ─── Identify the user from Firebase Auth ───────────
+      final userPhone = _currentUserId();
+      if (userPhone == null) {
+        throw Exception("Please log in before booking");
+      }
+
       final sourceLocality = data['sourceLocality'] as String;
       final sourceHub = data['sourceHub'] as String;
 
-      // ─── Find & allocate an available bicycle ──────────
-      final hubSnap =
-          await bicyclesRef.child(sourceLocality).child(sourceHub).get();
+      // ─── Find & atomically claim an available bicycle ───
+      final hubRef = bicyclesRef.child(sourceLocality).child(sourceHub);
+      final hubSnap = await hubRef.get();
 
-      if (!hubSnap.exists) throw Exception("No bicycles at hub");
+      if (!hubSnap.exists || hubSnap.value is! Map) {
+        throw Exception("No bicycles at hub");
+      }
 
-      final bikesMap =
-          Map<String, dynamic>.from(hubSnap.value as Map);
+      final bikesMap = Map<dynamic, dynamic>.from(hubSnap.value as Map);
 
       String? allocatedBikeId;
       for (final entry in bikesMap.entries) {
-        final bike = Map<String, dynamic>.from(entry.value as Map);
-        if (bike['availability'] == 'yes') {
-          allocatedBikeId = entry.key;
+        final bike = entry.value;
+        if (bike is! Map || bike['availability'] != true) continue;
+
+        final bikeId = entry.key.toString();
+        final bikeFromServer = Map<dynamic, dynamic>.from(bike);
+
+        // The transaction re-checks the bike on the server before writing,
+        // so two users cannot claim the same bike.
+        final result = await hubRef.child(bikeId).runTransaction((current) {
+          // Local cache may be empty on the first call (current == null).
+          // Returning a value anyway lets Firebase verify it against the
+          // server, which then calls this handler again with the real data.
+          if (current == null) {
+            final updated = Map<dynamic, dynamic>.from(bikeFromServer);
+            updated['availability'] = false;
+            updated['allocated_to'] = userPhone;
+            return Transaction.success(updated);
+          }
+
+          // Real data from the server: only claim if still available
+          if (current is! Map || current['availability'] != true) {
+            return Transaction.abort();
+          }
+
+          final updated = Map<dynamic, dynamic>.from(current);
+          updated['availability'] = false;
+          updated['allocated_to'] = userPhone;
+          return Transaction.success(updated);
+        });
+
+        if (result.committed) {
+          allocatedBikeId = bikeId;
+          lockedBikeId = bikeId;
+          lockedHubPath = 'bicycles/$sourceLocality/$sourceHub';
           break;
         }
       }
@@ -267,20 +364,10 @@ class _PaymentPageState extends State<PaymentPage> {
         throw Exception("No available bicycle at this hub");
       }
 
-      // ─── Lock the bicycle ───────────────────────────────
-      await bicyclesRef
-          .child(sourceLocality)
-          .child(sourceHub)
-          .child(allocatedBikeId)
-          .update({
-        "availability": "no",
-        "allocated_to": userPhone,
-      });
-
+      // ─── Create the booking ─────────────────────────────
       Map<String, dynamic> bookingPayload;
 
       if (isRental) {
-        // ─── RENTAL BOOKING ─────────────────────────────
         final bookingRef = rentalRef.push();
 
         bookingPayload = {
@@ -306,7 +393,6 @@ class _PaymentPageState extends State<PaymentPage> {
 
         await bookingRef.set(bookingPayload);
       } else {
-        // ─── HUB-TO-HUB BOOKING ─────────────────────────
         final bookingRef = hubToHubRef.push();
 
         final int allocatedMinutes =
@@ -332,6 +418,9 @@ class _PaymentPageState extends State<PaymentPage> {
         await bookingRef.set(bookingPayload);
       }
 
+      // Booking saved, so the bike stays locked for this user
+      lockedBikeId = null;
+
       if (!mounted) return;
       setState(() => isProcessing = false);
 
@@ -344,6 +433,20 @@ class _PaymentPageState extends State<PaymentPage> {
         (route) => route.isFirst,
       );
     } catch (e) {
+      // If the bike was locked but the booking failed, release it
+      if (lockedBikeId != null && lockedHubPath != null) {
+        try {
+          await FirebaseDatabase.instance
+              .ref('$lockedHubPath/$lockedBikeId')
+              .update({
+            'availability': true,
+            'allocated_to': null,
+          });
+        } catch (_) {
+          // Release failed; the bike may need a manual reset in the console
+        }
+      }
+
       if (!mounted) return;
       setState(() => isProcessing = false);
       ScaffoldMessenger.of(context).showSnackBar(

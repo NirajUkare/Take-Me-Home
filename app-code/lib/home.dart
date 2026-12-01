@@ -27,6 +27,7 @@ class _EVMapScreenState extends State<EVMapScreen> {
 
   Set<Marker> userMarkers = {};
   Set<Marker> hubMarkers = {};
+  // Retained as an empty set for GoogleMap compatibility; locality circles are no longer used.
   Set<Circle> localityCircles = {};
   Set<Polyline> polylines = {};
 
@@ -46,24 +47,38 @@ class _EVMapScreenState extends State<EVMapScreen> {
   }
 
   Future<void> _initPipeline() async {
-    await _handleLocationPermission();
+    try {
+      await _handleLocationPermission();
 
-    currentPosition = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+      currentPosition = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
 
-    await _saveUserLocation();
+      await _saveUserLocation();
 
-    if (widget.bookingData != null) {
-      await _drawBookingRoutes();
-    } else {
-      await _loadLocalitiesAndFindNearest();
-      await _loadNearestHubs();
-      await _drawOptimalRoute();
+      if (widget.bookingData != null) {
+        await _drawBookingRoutes();
+      } else {
+        // Read every hub directly from the flat EV-Hubs collection.
+        await _loadNearestHubs();
+      }
+
+      _createUserMarker();
+
+      if (mounted) {
+        setState(() {});
+        if (widget.bookingData == null) {
+          _fitMapToHubs();
+        }
+      }
+    } catch (e) {
+      debugPrint("Home screen initialization error: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Unable to load map: $e")),
+        );
+      }
     }
-
-    _createUserMarker();
-    setState(() {});
   }
 
   // =====================================================
@@ -110,116 +125,117 @@ class _EVMapScreenState extends State<EVMapScreen> {
   }
 
   // =====================================================
-  // 🔥 FIND NEAREST LOCALITIES (TOP 4)
-  // =====================================================
-  Future<void> _loadLocalitiesAndFindNearest() async {
-    final snapshot =
-        await FirebaseFirestore.instance.collection("EV-Hubs").get();
-
-    List<Map<String, dynamic>> temp = [];
-
-    for (var doc in snapshot.docs) {
-      final data = doc.data();
-      if (data["region"] == null) continue;
-
-      final center = data["region"]["center"];
-      final radius = data["region"]["radius_m"];
-
-      final dist = calculateDistanceInKm(
-        currentPosition!.latitude,
-        currentPosition!.longitude,
-        center["lat"],
-        center["long"],
-      );
-
-      temp.add({
-        "name": doc.id,
-        "distance": dist,
-        "center": center,
-        "radius": radius,
-      });
-    }
-
-    temp.sort((a, b) => a["distance"].compareTo(b["distance"]));
-    nearestLocalities = temp.take(4).toList();
-    _createLocalityCircles();
-  }
-
-  // =====================================================
-  // 🟢 DRAW LOCALITY CIRCLES
-  // =====================================================
-  void _createLocalityCircles() {
-    localityCircles.clear();
-    for (var loc in nearestLocalities) {
-      localityCircles.add(
-        Circle(
-          circleId: CircleId(loc["name"]),
-          center: LatLng(loc["center"]["lat"], loc["center"]["long"]),
-          radius: (loc["radius"] as num).toDouble(),
-          fillColor: Colors.green.withOpacity(0.15),
-          strokeColor: Colors.green,
-          strokeWidth: 2,
-        ),
-      );
-    }
-  }
-
-  // =====================================================
-  // 🔥 FIND NEAREST HUBS (TOP 10)
+  // 🔥 LOAD ALL HUBS FROM THE FLAT EV-Hubs COLLECTION
   // =====================================================
   Future<void> _loadNearestHubs() async {
-    List<Map<String, dynamic>> hubTemp = [];
-
-    for (var locality in nearestLocalities) {
-      final hubsSnap = await FirebaseFirestore.instance
+    try {
+      final snapshot = await FirebaseFirestore.instance
           .collection("EV-Hubs")
-          .doc(locality["name"])
-          .collection("Hubs")
           .get();
 
-      for (var hubDoc in hubsSnap.docs) {
-        final data = hubDoc.data();
-        for (var dir in ["Up", "Down"]) {
-          if (data[dir] == null) continue;
-          final hubLat = data[dir]["lat"];
-          final hubLon = data[dir]["long"];
-          final dist = calculateDistanceInKm(
-            currentPosition!.latitude,
-            currentPosition!.longitude,
-            hubLat,
-            hubLon,
-          );
-          hubTemp.add({
-            "name": hubDoc.id,
-            "lat": hubLat,
-            "lon": hubLon,
-            "distance": dist,
-          });
-        }
-      }
-    }
+      final List<Map<String, dynamic>> hubTemp = [];
 
-    hubTemp.sort((a, b) => a["distance"].compareTo(b["distance"]));
-    nearestHubs = hubTemp.take(10).toList();
-    _createHubMarkers();
+      for (final hubDoc in snapshot.docs) {
+        final data = hubDoc.data();
+        final latValue = data["lat"];
+        final lonValue = data["long"];
+
+        // Skip documents that do not contain valid coordinates.
+        if (latValue is! num || lonValue is! num) {
+          debugPrint("Skipping hub with missing coordinates: ${hubDoc.id}");
+          continue;
+        }
+
+        final hubLat = latValue.toDouble();
+        final hubLon = lonValue.toDouble();
+
+        // Ignore invalid geographic coordinates.
+        if (hubLat < -90 || hubLat > 90 || hubLon < -180 || hubLon > 180) {
+          debugPrint("Skipping hub with invalid coordinates: ${hubDoc.id}");
+          continue;
+        }
+
+        final distance = calculateDistanceInKm(
+          currentPosition!.latitude,
+          currentPosition!.longitude,
+          hubLat,
+          hubLon,
+        );
+
+        hubTemp.add({
+          "id": hubDoc.id,
+          "name": data["name"]?.toString() ?? hubDoc.id,
+          "locality": data["locality"]?.toString() ?? "",
+          "lat": hubLat,
+          "lon": hubLon,
+          "type": data["type"]?.toString() ?? "",
+          "operator": data["operator"]?.toString() ?? "",
+          "status": data["status"]?.toString() ?? "",
+          "distance": distance,
+        });
+      }
+
+      hubTemp.sort(
+        (a, b) => (a["distance"] as double)
+            .compareTo(b["distance"] as double),
+      );
+
+      nearestHubs = hubTemp;
+      _createHubMarkers();
+
+      debugPrint("Total EV hubs loaded: ${nearestHubs.length}");
+
+      if (mounted) setState(() {});
+    } catch (e) {
+      debugPrint("Error loading EV hubs: $e");
+      rethrow;
+    }
   }
 
   // =====================================================
-  // 📍 HUB MARKERS (exploration mode)
+  // 📍 CREATE A MARKER FOR EVERY VALID HUB
   // =====================================================
   void _createHubMarkers() {
     hubMarkers.clear();
-    for (var hub in nearestHubs) {
+
+    for (final hub in nearestHubs) {
       hubMarkers.add(
         Marker(
-          markerId: MarkerId(hub["name"]),
-          position: LatLng(hub["lat"], hub["lon"]),
-          infoWindow: InfoWindow(title: hub["name"]),
+          markerId: MarkerId(hub["id"] as String),
+          position: LatLng(
+            hub["lat"] as double,
+            hub["lon"] as double,
+          ),
+          infoWindow: InfoWindow(
+            title: hub["name"] as String,
+            snippet: "${hub["locality"]} | ${hub["operator"]}",
+          ),
           icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueGreen),
+            BitmapDescriptor.hueGreen,
+          ),
         ),
       );
     }
+  }
+
+  // =====================================================
+  // 🗺️ FIT MAP TO ALL HUB MARKERS
+  // =====================================================
+  void _fitMapToHubs() {
+    if (mapController == null || hubMarkers.isEmpty) return;
+
+    final points = hubMarkers.map((marker) => marker.position).toList();
+
+    if (points.length == 1) {
+      mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(points.first, 14),
+      );
+      return;
+    }
+
+    mapController!.animateCamera(
+      CameraUpdate.newLatLngBounds(_getLatLngBounds(points), 80),
+    );
   }
 
   // =====================================================
@@ -534,19 +550,25 @@ class _EVMapScreenState extends State<EVMapScreen> {
           polylines: polylines,
           onMapCreated: (controller) {
             mapController = controller;
-            // If in booking mode, fit camera once map is ready
+
             if (widget.bookingData != null && polylines.isNotEmpty) {
               final allPts = polylines
-                  .expand((p) => p.points)
+                  .expand((polyline) => polyline.points)
                   .toList();
+
               if (allPts.isNotEmpty) {
                 Future.delayed(const Duration(milliseconds: 500), () {
+                  if (!mounted || mapController == null) return;
                   mapController!.animateCamera(
                     CameraUpdate.newLatLngBounds(
-                        _getLatLngBounds(allPts), 80),
+                      _getLatLngBounds(allPts),
+                      80,
+                    ),
                   );
                 });
               }
+            } else {
+              _fitMapToHubs();
             }
           },
         ),
